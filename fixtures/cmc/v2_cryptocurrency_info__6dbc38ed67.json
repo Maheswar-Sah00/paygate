@@ -1,0 +1,157 @@
+{
+ "request": {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "address": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+   "skip_invalid": "true"
+  },
+  "recordedAt": "2026-12-07T20:13:04.994Z",
+  "access": "keyless"
+ },
+ "response": {
+  "httpStatus": 200,
+  "status": {
+   "timestamp": "2026-12-07T20:13:05.036Z",
+   "error_code": 0,
+   "error_message": null,
+   "elapsed": 11,
+   "credit_count": 1,
+   "notice": null
+  },
+  "data": {
+   "39120": {
+    "id": 39120,
+    "name": "United Stables",
+    "symbol": "U",
+    "category": "token",
+    "description": "United Stables (U) is a cryptocurrency launched in 2025and operates on the Ethereum platform. United Stables has a current supply of 1,612,144,935.43. The last known price of United Stables is 0.99998855 USD and is up 0.07 over the last 24 hours. It is currently trading on 1170 active market(s) with $295,541,456.54 traded over the last 24 hours. More information can be found at https://u.tech.",
+    "slug": "united-stables",
+    "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/39120.png",
+    "subreddit": "",
+    "notice": "",
+    "tags": [
+     "stablecoin",
+     "asset-backed-stablecoin",
+     "tron20-ecosystem",
+     "binance-ecosystem",
+     "binance-listing",
+     "robinhood-ecosystem"
+    ],
+    "tag-names": [
+     "Stablecoin",
+     "Asset-Backed Stablecoin",
+     "Tron20 Ecosystem",
+     "Binance Ecosystem",
+     "Binance Listing",
+     "Robinhood Ecosystem"
+    ],
+    "tag-groups": [
+     "CATEGORY",
+     "CATEGORY",
+     "PLATFORM",
+     "CATEGORY",
+     "CATEGORY",
+     "CATEGORY"
+    ],
+    "urls": {
+     "website": [
+      "https://u.tech"
+     ],
+     "twitter": [
+      "https://twitter.com/UTechStables"
+     ],
+     "message_board": [
+      "https://medium.com/@Ustables"
+     ],
+     "chat": [
+      "https://t.me/Ustables"
+     ],
+     "facebook": [],
+     "explorer": [
+      "https://bscscan.com/token/0xcE24439F2D9C6a2289F741120FE202248B666666",
+      "https://etherscan.io/token/0xce24439f2d9c6a2289f741120fe202248b666666",
+      "https://tronscan.org/#/token20/TFNirp6PbqYE1ZTtWuCMUKJWLNZkoCoeFJ",
+      "https://robinhoodchain.blockscout.com/token/0xcE24439F2D9C6a2289F741120FE202248B666666"
+     ],
+     "reddit": [],
+     "technical_doc": [
+      "https://u.tech/resources/white-paper/"
+     ],
+     "source_code": [
+      "https://github.com/United-Coin-U"
+     ],
+     "announcement": [
+      "https://t.me/Ustables"
+     ]
+    },
+    "platform": {
+     "id": "1027",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum",
+     "token_address": "0xce24439f2d9c6a2289f741120fe202248b666666"
+    },
+    "date_added": "2025-12-12T08:13:26.000Z",
+    "twitter_username": "UTechStables",
+    "is_hidden": 0,
+    "date_launched": "2025-12-18T00:00:00.000Z",
+    "contract_address": [
+     {
+      "contract_address": "0xce24439f2d9c6a2289f741120fe202248b666666",
+      "platform": {
+       "name": "Ethereum",
+       "coin": {
+        "id": "1027",
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "slug": "ethereum"
+       }
+      }
+     },
+     {
+      "contract_address": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+      "platform": {
+       "name": "BNB Smart Chain (BEP20)",
+       "coin": {
+        "id": "1839",
+        "name": "BNB",
+        "symbol": "BNB",
+        "slug": "bnb"
+       }
+      }
+     },
+     {
+      "contract_address": "TFNirp6PbqYE1ZTtWuCMUKJWLNZkoCoeFJ",
+      "platform": {
+       "name": "Tron20",
+       "coin": {
+        "id": "1958",
+        "name": "TRON",
+        "symbol": "TRX",
+        "slug": "tron"
+       }
+      }
+     },
+     {
+      "contract_address": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+      "platform": {
+       "name": "Robinhood Chain",
+       "coin": {
+        "id": "40670",
+        "name": "Robinhood",
+        "symbol": "-",
+        "slug": "robinhood-placeholder"
+       }
+      }
+     }
+    ],
+    "self_reported_circulating_supply": 1612144935.43,
+    "self_reported_tags": [
+     "Stablecoin"
+    ],
+    "self_reported_market_cap": 1612293322.1766946,
+    "infinite_supply": true
+   }
+  }
+ }
+}

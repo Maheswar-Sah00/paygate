@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/ledger.jsonl
+data/evidence/cmc-calls.jsonl
+*.log

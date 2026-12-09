@@ -1,0 +1,527 @@
+{
+ "request": {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "symbol": "EURC"
+  },
+  "recordedAt": "2026-12-07T20:10:26.513Z",
+  "access": "keyless"
+ },
+ "response": {
+  "httpStatus": 200,
+  "status": {
+   "timestamp": "2026-12-07T20:10:26.582Z",
+   "error_code": 0,
+   "error_message": null,
+   "elapsed": 11,
+   "credit_count": 1,
+   "notice": null
+  },
+  "data": {
+   "EURC": [
+    {
+     "id": 20641,
+     "name": "EURC",
+     "symbol": "EURC",
+     "category": "token",
+     "description": "EURC (EURC) is a cryptocurrency and operates on the Ethereum platform. EURC has a current supply of 404,731,147.4274052. The last known price of EURC is 1.08605058 USD and is up 0.62 over the last 24 hours. It is currently trading on 330 active market(s) with $138,539,538.27 traded over the last 24 hours. More information can be found at https://www.circle.com.",
+     "slug": "euro-coin",
+     "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/20641.png",
+     "subreddit": "",
+     "notice": "",
+     "tags": [
+      "stablecoin",
+      "asset-backed-stablecoin",
+      "stellar-ecosystem",
+      "eur-stablecoin",
+      "fiat-stablecoin",
+      "sonic-ecosystem",
+      "arc-ecosystem"
+     ],
+     "tag-names": [
+      "Stablecoin",
+      "Asset-Backed Stablecoin",
+      "Stellar Ecosystem",
+      "EUR Stablecoin",
+      "Fiat Stablecoin",
+      "Sonic Ecosystem",
+      "Arc Ecosystem"
+     ],
+     "tag-groups": [
+      "CATEGORY",
+      "CATEGORY",
+      "PLATFORM",
+      "CATEGORY",
+      "CATEGORY",
+      "CATEGORY",
+      "PLATFORM"
+     ],
+     "urls": {
+      "website": [
+       "https://www.circle.com"
+      ],
+      "twitter": [
+       "https://twitter.com/circle"
+      ],
+      "message_board": [],
+      "chat": [],
+      "facebook": [],
+      "explorer": [
+       "https://etherscan.io/token/0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c",
+       "https://explorer.inkonchain.com/address/0x7956dB5b0e49d12CF9f1216BBb8f60e2D719A63f",
+       "https://solscan.io/token/HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+       "https://snowtrace.io/token/0xC891EB4cbdEFf6e073e859e987815Ed1505c2ACD",
+       "https://basescan.org/token/0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"
+      ],
+      "reddit": [],
+      "technical_doc": [],
+      "source_code": [],
+      "announcement": []
+     },
+     "platform": {
+      "id": "1027",
+      "name": "Ethereum",
+      "symbol": "ETH",
+      "slug": "ethereum",
+      "token_address": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c"
+     },
+     "date_added": "2022-06-16T19:13:48.000Z",
+     "twitter_username": "circle",
+     "is_hidden": 0,
+     "contract_address": [
+      {
+       "contract_address": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+       "platform": {
+        "name": "Ethereum",
+        "coin": {
+         "id": "1027",
+         "name": "Ethereum",
+         "symbol": "ETH",
+         "slug": "ethereum"
+        }
+       }
+      },
+      {
+       "contract_address": "0xC891EB4cbdEFf6e073e859e987815Ed1505c2ACD",
+       "platform": {
+        "name": "Avalanche C-Chain",
+        "coin": {
+         "id": "5805",
+         "name": "Avalanche",
+         "symbol": "AVAX",
+         "slug": "avalanche"
+        }
+       }
+      },
+      {
+       "contract_address": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+       "platform": {
+        "name": "Solana",
+        "coin": {
+         "id": "5426",
+         "name": "Solana",
+         "symbol": "SOL",
+         "slug": "solana"
+        }
+       }
+      },
+      {
+       "contract_address": "EURC-GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+       "platform": {
+        "name": "Stellar",
+        "coin": {
+         "id": "512",
+         "name": "Stellar",
+         "symbol": "XLM",
+         "slug": "stellar"
+        }
+       }
+      },
+      {
+       "contract_address": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+       "platform": {
+        "name": "Base",
+        "coin": {
+         "id": "27716",
+         "name": "Base",
+         "symbol": "-",
+         "slug": "base"
+        }
+       }
+      },
+      {
+       "contract_address": "0xe715cba7b5ccb33790cebff1436809d36cb17e57",
+       "platform": {
+        "name": "Sonic",
+        "coin": {
+         "id": "32684",
+         "name": "Sonic",
+         "symbol": "S",
+         "slug": "sonic"
+        }
+       }
+      },
+      {
+       "contract_address": "0xA6dE01a2d62C6B5f3525d768f34d276652C554c8",
+       "platform": {
+        "name": "Cronos",
+        "coin": {
+         "id": "3635",
+         "name": "Cronos",
+         "symbol": "CRO",
+         "slug": "cronos"
+        }
+       }
+      },
+      {
+       "contract_address": "0x3ee196e78d4d4248b849b8e1c7f44c5457fafd2c",
+       "platform": {
+        "name": "Plasma",
+        "coin": {
+         "id": "36645",
+         "name": "Plasma",
+         "symbol": "XPL",
+         "slug": "plasma-xpl"
+        }
+       }
+      },
+      {
+       "contract_address": "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1",
+       "platform": {
+        "name": "Arc",
+        "coin": {
+         "id": "40977",
+         "name": "Arc",
+         "symbol": "-",
+         "slug": "arc-token"
+        }
+       }
+      },
+      {
+       "contract_address": "0x7956db5b0e49d12cf9f1216bbb8f60e2d719a63f",
+       "platform": {
+        "name": "Ink",
+        "coin": {
+         "id": "36851",
+         "name": "INK",
+         "symbol": "INK",
+         "slug": "ink-token"
+        }
+       }
+      }
+     ],
+     "infinite_supply": false
+    },
+    {
+     "id": 39524,
+     "name": "EURC",
+     "symbol": "EURC",
+     "category": "token",
+     "description": "EURC (EURC) is a cryptocurrency launched in 2024and operates on the BNB Smart Chain (BEP20) platform. EURC has a current supply of 49,000,000,000 with 0 in circulation. The last known price of EURC is 1.17150024 USD and is up 0.07 over the last 24 hours. It is currently trading on 3 active market(s) with $457.64 traded over the last 24 hours. More information can be found at https://binova.fun/.",
+     "slug": "uerc-formerly-binova",
+     "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/39524.png",
+     "subreddit": "",
+     "notice": "[BINOVA (BNB)](https://coinmarketcap.com/currencies/seagull-sam/) has rebranded to [UERC (formerly BINOVA) (UERC)](https://coinmarketcap.com/currencies/uerc-formerly-binova/) and undergone a 1:490 swap from the old contract on [ETH](https://bscscan.com/token/0x2bb8862f055be989383092402ff75c7ccfea790e) and [BSC](https://bscscan.com/token/0x2bb8862f055be989383092402ff75c7ccfea790e) to new contract on [ETH](https://etherscan.io/token/0xf95D1C269e2A9B1517787Ee994D9C953C46Da356) and [BSC](https://bscscan.com/token/0xb900aabd7e982985c2a80f7e5fc69185f19275d5) . For more details, please [click here](https://t.me/BINOBABNB/32).",
+     "tags": [
+      "memes",
+      "ethereum-ecosystem",
+      "arbitrum-ecosystem",
+      "bnb-chain-ecosystem"
+     ],
+     "tag-names": [
+      "Memes",
+      "Ethereum Ecosystem",
+      "Arbitrum Ecosystem",
+      "BNB Chain Ecosystem"
+     ],
+     "tag-groups": [
+      "INDUSTRY",
+      "PLATFORM",
+      "PLATFORM",
+      "PLATFORM"
+     ],
+     "urls": {
+      "website": [
+       "https://binova.fun/"
+      ],
+      "twitter": [],
+      "message_board": [
+       "https://t.me/BINOBABNB/33"
+      ],
+      "chat": [
+       "https://t.me/BINOBABNB/18"
+      ],
+      "facebook": [],
+      "explorer": [
+       "https://etherscan.io/token/0xf95D1C269e2A9B1517787Ee994D9C953C46Da356",
+       "https://bscscan.com/token/0x43b7e95170cd98DE389D54F9f221dC5DdBF056Df",
+       "https://arbiscan.io/token/0x6fb0252cf5f27cdacde3a37164301bfc632fa85f"
+      ],
+      "reddit": [],
+      "technical_doc": [
+       "https://binova.fun/#whitepaper"
+      ],
+      "source_code": [
+       "https://github.com/binovafun"
+      ],
+      "announcement": [
+       "https://t.me/BINOBABNB"
+      ]
+     },
+     "platform": {
+      "id": "1839",
+      "name": "BNB",
+      "symbol": "BNB",
+      "slug": "bnb",
+      "token_address": "0x43b7e95170cd98DE389D54F9f221dC5DdBF056Df"
+     },
+     "date_added": "2024-10-08T05:39:38.000Z",
+     "twitter_username": "",
+     "is_hidden": 0,
+     "date_launched": "2024-09-06T00:00:00.000Z",
+     "contract_address": [
+      {
+       "contract_address": "0x43b7e95170cd98DE389D54F9f221dC5DdBF056Df",
+       "platform": {
+        "name": "BNB Smart Chain (BEP20)",
+        "coin": {
+         "id": "1839",
+         "name": "BNB",
+         "symbol": "BNB",
+         "slug": "bnb"
+        }
+       }
+      },
+      {
+       "contract_address": "0xf95D1C269e2A9B1517787Ee994D9C953C46Da356",
+       "platform": {
+        "name": "Ethereum",
+        "coin": {
+         "id": "1027",
+         "name": "Ethereum",
+         "symbol": "ETH",
+         "slug": "ethereum"
+        }
+       }
+      },
+      {
+       "contract_address": "0x6fb0252cf5f27cdacde3a37164301bfc632fa85f",
+       "platform": {
+        "name": "Arbitrum",
+        "coin": {
+         "id": "11841",
+         "name": "Arbitrum",
+         "symbol": "ARB",
+         "slug": "arbitrum"
+        }
+       }
+      }
+     ],
+     "self_reported_circulating_supply": 49000000000,
+     "self_reported_tags": [
+      "Fan Token"
+     ],
+     "self_reported_market_cap": 57403511983.48633,
+     "infinite_supply": false
+    },
+    {
+     "id": 33346,
+     "name": "EURC",
+     "symbol": "EURC",
+     "category": "token",
+     "description": "EURC (EURC) is a cryptocurrency launched in 2024and operates on the Ethereum platform. EURC has a current supply of 100,000,000 with 0 in circulation. The last known price of EURC is 0.29980806 USD and is up 0.00 over the last 24 hours. More information can be found at https://binova.fun/.",
+     "slug": "seagull-sam",
+     "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/33346.png",
+     "subreddit": "",
+     "notice": "[BINOVA (BNB)](https://coinmarketcap.com/currencies/seagull-sam/) has rebranded to [UERC (formerly BINOVA) (UERC)](https://coinmarketcap.com/currencies/uerc-formerly-binova/) and undergone a 1:490 swap from the old contract on [ETH](https://bscscan.com/token/0x2bb8862f055be989383092402ff75c7ccfea790e) and [BSC](https://bscscan.com/token/0x2bb8862f055be989383092402ff75c7ccfea790e) to new contract on [ETH](https://etherscan.io/token/0x212ceCEa94cb5250ac85478Ea9d24B31c7F0e9D1) and [BSC](https://bscscan.com/token/0xb900aabd7e982985c2a80f7e5fc69185f19275d5) . For more details, please [click here](https://t.me/BINOBABNB/32).",
+     "tags": [
+      "memes"
+     ],
+     "tag-names": [
+      "Memes"
+     ],
+     "tag-groups": [
+      "INDUSTRY"
+     ],
+     "urls": {
+      "website": [
+       "https://binova.fun/"
+      ],
+      "twitter": [
+       "https://twitter.com/seagull_sam_"
+      ],
+      "message_board": [
+       "https://t.me/c/3212341883/4"
+      ],
+      "chat": [
+       "https://t.me/BINOBABNB/18"
+      ],
+      "facebook": [],
+      "explorer": [
+       "https://bscscan.com/token/0x43b7e95170cd98de389d54f9f221dc5ddbf056df",
+       "https://etherscan.io/token/0x51ddac6bafc11f724515120e39d03fe5bac2d104",
+       "https://arbiscan.io/token/0x6fb0252cf5f27cdacde3a37164301bfc632fa85f"
+      ],
+      "reddit": [],
+      "technical_doc": [
+       "https://binova.fun/#whitepaper"
+      ],
+      "source_code": [
+       "https://github.com/binovafun"
+      ],
+      "announcement": [
+       "https://t.me/BINOBABNB/18"
+      ]
+     },
+     "platform": {
+      "id": "1027",
+      "name": "Ethereum",
+      "symbol": "ETH",
+      "slug": "ethereum",
+      "token_address": "0xB3e38af04f39Fb1B5bfa36d3691De9655AaD9Eaa"
+     },
+     "date_added": "2024-10-08T05:39:38.000Z",
+     "twitter_username": "seagull_sam_",
+     "is_hidden": 0,
+     "date_launched": "2024-09-06T00:00:00.000Z",
+     "contract_address": [
+      {
+       "contract_address": "0xB3e38af04f39Fb1B5bfa36d3691De9655AaD9Eaa",
+       "platform": {
+        "name": "Ethereum",
+        "coin": {
+         "id": "1027",
+         "name": "Ethereum",
+         "symbol": "ETH",
+         "slug": "ethereum"
+        }
+       }
+      },
+      {
+       "contract_address": "0x2bb8862f055be989383092402ff75c7ccfea790e",
+       "platform": {
+        "name": "BNB Smart Chain (BEP20)",
+        "coin": {
+         "id": "1839",
+         "name": "BNB",
+         "symbol": "BNB",
+         "slug": "bnb"
+        }
+       }
+      }
+     ],
+     "self_reported_circulating_supply": 100000000,
+     "self_reported_tags": [
+      "IP Memes",
+      "Startup Memes"
+     ],
+     "infinite_supply": false
+    },
+    {
+     "id": 36572,
+     "name": "EURICA",
+     "symbol": "EURC",
+     "category": "token",
+     "description": "EURICA (EURC) is a cryptocurrency launched in 2025and operates on the BNB Smart Chain (BEP20) platform. EURICA has a current supply of 20,000,000,000 with 0 in circulation. The last known price of EURICA is 1.17367334 USD and is up 0.00 over the last 24 hours. More information can be found at https://eurica.network/.",
+     "slug": "eurounion",
+     "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/36572.png",
+     "subreddit": "",
+     "notice": "This asset is not affiliated with or related to [Circle](https://x.com/circle) in any way.",
+     "tags": null,
+     "tag-names": null,
+     "tag-groups": null,
+     "urls": {
+      "website": [
+       "https://eurica.network/"
+      ],
+      "twitter": [
+       "https://twitter.com/CryptoEuroUnion"
+      ],
+      "message_board": [
+       "https://t.me/EURevolutionChat",
+       "https://t.me/+KGZigM-ElJRkZGVi"
+      ],
+      "chat": [
+       "https://t.me/EURevolutionChat",
+       "https://t.me/+KGZigM-ElJRkZGVi"
+      ],
+      "facebook": [],
+      "explorer": [
+       "https://bscscan.com/token/0x9f12e612b1558c6843d91c2781e9a1c27d12c412",
+       "https://arbiscan.io/token/0xBb0289E4d059A14548b451E9507580fb80f0511B",
+       "https://solscan.io/token/3FNLmLvXDSZCnqrJVzZ7HGqK6F6vKbekHihPTXunFnRF"
+      ],
+      "reddit": [],
+      "technical_doc": [
+       "https://eurica.network/whitepaper.html"
+      ],
+      "source_code": [
+       "https://github.com/eurica-network"
+      ],
+      "announcement": [
+       "https://t.me/EURICANET"
+      ]
+     },
+     "platform": {
+      "id": "1839",
+      "name": "BNB",
+      "symbol": "BNB",
+      "slug": "bnb",
+      "token_address": "0x9F12E612B1558c6843D91C2781E9A1c27D12C412"
+     },
+     "date_added": "2025-12-24T12:01:18.000Z",
+     "twitter_username": "CryptoEuroUnion",
+     "is_hidden": 0,
+     "date_launched": "2025-12-12T00:00:00.000Z",
+     "contract_address": [
+      {
+       "contract_address": "0x9F12E612B1558c6843D91C2781E9A1c27D12C412",
+       "platform": {
+        "name": "BNB Smart Chain (BEP20)",
+        "coin": {
+         "id": "1839",
+         "name": "BNB",
+         "symbol": "BNB",
+         "slug": "bnb"
+        }
+       }
+      },
+      {
+       "contract_address": "3FNLmLvXDSZCnqrJVzZ7HGqK6F6vKbekHihPTXunFnRF",
+       "platform": {
+        "name": "Solana",
+        "coin": {
+         "id": "5426",
+         "name": "Solana",
+         "symbol": "SOL",
+         "slug": "solana"
+        }
+       }
+      },
+      {
+       "contract_address": "0xBb0289E4d059A14548b451E9507580fb80f0511B",
+       "platform": {
+        "name": "Arbitrum",
+        "coin": {
+         "id": "11841",
+         "name": "Arbitrum",
+         "symbol": "ARB",
+         "slug": "arbitrum"
+        }
+       }
+      }
+     ],
+     "self_reported_circulating_supply": 20000000000,
+     "self_reported_tags": [
+      "Marketing",
+      "Art",
+      "Memes",
+      "Web3",
+      "Token"
+     ],
+     "infinite_supply": false
+    }
+   ]
+  }
+ }
+}

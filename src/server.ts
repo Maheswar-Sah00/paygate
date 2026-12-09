@@ -1,0 +1,240 @@
+import "dotenv/config";
+import express, { type Response } from "express";
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { CmcClient, type CmcMode } from "./cmc/client.js";
+import { createCheckout, quoteRail, type Product } from "./checkout.js";
+import { DEFAULT_POLICY, HealthEngine, type RailEvent } from "./health.js";
+import { Ledger } from "./ledger.js";
+import { Monitor } from "./monitor.js";
+import { DEMO_RAILS, NETWORK_NAMES, verifyRail, type VerifiedRail } from "./rails.js";
+import { SCENARIOS } from "./scenarios.js";
+import { loadScenario } from "./history.js";
+import { scoreCmcOffer, type OfferReport } from "./cmcOffer.js";
+
+const env = process.env;
+const PORT = Number(env.PORT ?? 4020);
+const POLL_SECONDS = Number(env.PAYGATE_POLL_SECONDS ?? 60);
+const MODE = (env.CMC_MODE ?? "live") as CmcMode;
+
+const MERCHANT = { name: "Priya's Pinpoint Weather", tagline: "Hyperlocal forecasts for AI agents, $0.01 a call" };
+const PRODUCTS: Product[] = [{ method: "GET", path: "/api/forecast", priceUsd: 0.01, description: "Hyperlocal 6-hour forecast for one city" }];
+
+let payTo = env.MERCHANT_PAY_TO ?? "";
+if (!/^0x[0-9a-fA-F]{40}$/.test(payTo)) {
+  payTo = privateKeyToAccount(generatePrivateKey()).address;
+  console.warn(`[paygate] MERCHANT_PAY_TO not set; using throwaway address ${payTo}`);
+}
+
+const ledger = new Ledger(path.resolve("data/ledger.jsonl"));
+const cmc = new CmcClient({ apiKey: env.CMC_API_KEY, mode: MODE, evidenceFile: path.resolve("data/evidence/cmc-calls.jsonl") });
+const recorded = new CmcClient({ mode: "replay" });
+
+async function verifyWithFallback(rail: (typeof DEMO_RAILS)[number]): Promise<VerifiedRail> {
+  try {
+    return { ...(await verifyRail(cmc, rail)), verifySource: "live" };
+  } catch (err) {
+    try {
+      const v = await verifyRail(recorded, rail);
+      console.warn(`[paygate] live identity check failed for ${rail.id} (${(err as Error).message}); using recorded CMC response`);
+      return { ...v, verifySource: "recorded" };
+    } catch {
+      return { ...rail, cmcId: null, identity: null, verified: false, verifyReason: `CMC unreachable, retrying: ${(err as Error).message}`, verifyCall: null };
+    }
+  }
+}
+
+const rails: VerifiedRail[] = [];
+for (const r of DEMO_RAILS) {
+  const v = await verifyWithFallback(r);
+  rails.push(v);
+  ledger.add(v.verified ? "rail_verified" : "rail_rejected", `${r.label}: ${v.verifyReason}`, { railId: r.id });
+}
+
+const retryTimer = setInterval(async () => {
+  for (const rail of rails.filter((r) => !r.verified)) {
+    const v = await verifyWithFallback(rail);
+    if (v.verified) {
+      Object.assign(rail, v);
+      ledger.add("rail_verified", `${rail.label}: ${v.verifyReason}`, { railId: rail.id });
+      void monitor.poll();
+    }
+  }
+}, 60_000);
+
+const engine = new HealthEngine(rails, DEFAULT_POLICY);
+const checkout = createCheckout({ rails, engine, ledger, payTo, products: PRODUCTS });
+const monitor = new Monitor(cmc, engine, rails, ledger, POLL_SECONDS);
+
+const clients = new Set<Response>();
+function broadcast(event: string, data: unknown): void {
+  const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const c of clients) c.write(msg);
+}
+
+engine.on("event", (e: RailEvent) => {
+  if (e.type !== "rail_sample") {
+    const label = rails.find((r) => r.id === e.railId)?.symbol ?? e.railId;
+    const verb: Record<string, string> = {
+      rail_paused: `${label} pulled from checkout`,
+      rail_watch: `${label} on watch`,
+      rail_active: `${label} accepted`,
+      rail_awaiting_restore: `${label} healthy again, waiting for you to restore it`,
+      rail_restored: `${label} restored`,
+    };
+    ledger.add(e.type, `${verb[e.type] ?? e.type}: ${e.reason}`, { railId: e.railId, at: e.at, data: { price: e.sample?.price ?? null, source: e.sample?.source ?? null } });
+  }
+  broadcast("rail", { railId: e.railId, type: e.type });
+});
+ledger.on("entry", (entry) => broadcast("ledger", entry));
+cmc.onCall((call) => broadcast("cmc", call));
+recorded.onCall((call) => broadcast("cmc", call));
+
+const app = express();
+app.use(express.json());
+app.use(checkout.middleware);
+
+app.get("/api/forecast", (req, res) => {
+  const city = String(req.query.city ?? "Bengaluru");
+  const seed = [...city].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const hours = Array.from({ length: 6 }, (_, i) => {
+    const h = (seed >> (i * 3)) & 7;
+    return { inHours: i + 1, tempC: 18 + ((seed >> i) % 12), rainChance: h * 12, wind: `${4 + h} km/h` };
+  });
+  res.json({ city, seller: MERCHANT.name, note: "Demo product content; the payment that unlocked it is real.", hours });
+});
+
+function railView(r: VerifiedRail) {
+  const st = engine.state(r.id)!;
+  const quote = quoteRail(r, PRODUCTS[0].priceUsd, st.sample?.price ?? null);
+  return {
+    id: r.id,
+    label: r.label,
+    symbol: r.symbol,
+    kind: r.kind,
+    network: r.network,
+    networkName: NETWORK_NAMES[r.network] ?? r.network,
+    asset: r.asset,
+    decimals: r.decimals,
+    marketTwin: r.marketTwin ?? null,
+    verified: r.verified,
+    verifyReason: r.verifyReason,
+    verifySource: r.verifySource ?? null,
+    cmcId: r.cmcId,
+    cmcName: r.identity?.name ?? null,
+    accepting: engine.isAccepting(r.id),
+    status: st.status,
+    since: st.since,
+    reason: st.reason,
+    okStreak: st.okStreak,
+    sample: st.sample,
+    assessment: st.assessment,
+    history: st.history.slice(-120),
+    priceTokens: quote === null ? null : Number(quote) / 10 ** r.decimals,
+  };
+}
+
+app.get("/state", (_req, res) => {
+  res.json({
+    merchant: { ...MERCHANT, payTo, products: PRODUCTS },
+    cmc: { access: MODE === "replay" ? "replay" : cmc.access, mode: MODE, pollSeconds: POLL_SECONDS, lastPollAt: monitor.lastPollAt, lastError: monitor.lastError, recentCalls: [...cmc.recent, ...recorded.recent].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25) },
+    policy: engine.policy,
+    rails: rails.map(railView),
+    totals: ledger.totals(),
+    drills: monitor.drillState(),
+    ledger: ledger.entries.filter((e) => e.type !== "cmc_call").slice(-100),
+  });
+});
+
+app.get("/events", (req, res) => {
+  res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
+  res.flushHeaders();
+  res.write(`event: hello\ndata: {}\n\n`);
+  clients.add(res);
+  const ping = setInterval(() => res.write(`: ping\n\n`), 20_000);
+  req.on("close", () => {
+    clearInterval(ping);
+    clients.delete(res);
+  });
+});
+
+app.post("/rails/:id/restore", (req, res) => {
+  try {
+    engine.restore(req.params.id, String(req.body?.by ?? "merchant"));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(409).json({ error: (err as Error).message });
+  }
+});
+
+app.post("/rails/:id/pause", (req, res) => {
+  try {
+    engine.pause(req.params.id, String(req.body?.by ?? "merchant"), String(req.body?.reason ?? "paused by hand"));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(404).json({ error: (err as Error).message });
+  }
+});
+
+app.get("/scenarios", (_req, res) => {
+  res.json(SCENARIOS.map((s) => ({ ...s, recorded: existsSync(path.resolve("fixtures/cmc")) })));
+});
+
+app.post("/drills/:railId", async (req, res) => {
+  const scenario = SCENARIOS.find((s) => s.id === req.body?.scenarioId && s.drillRail === req.params.railId);
+  if (!scenario) return void res.status(404).json({ error: "no drill scenario for this rail" });
+  try {
+    const data = await loadScenario(scenario, { replay: recorded, live: env.CMC_API_KEY ? cmc : undefined });
+    monitor.startDrill(req.params.railId, `${scenario.title}: ${data.coin.name} from CMC history (${data.source})`, data.points, { stepMs: Number(req.body?.stepMs ?? 1500), volumeIs24h: scenario.interval === "1d" });
+    res.json({ ok: true, points: data.points.length, coin: data.coin, source: data.source });
+  } catch (err) {
+    const msg = (err as Error).message;
+    const friendly = !env.CMC_API_KEY && msg.startsWith("No recorded")
+      ? "This replay needs CoinMarketCap price history, which the keyless API doesn't serve. Set CMC_API_KEY (history from /v5/cryptocurrency/ohlcv/historical) and try again."
+      : `CoinMarketCap couldn't serve this history: ${msg}`;
+    console.warn(`[paygate] drill ${scenario.id} unavailable: ${msg}`);
+    res.status(424).json({ error: friendly });
+  }
+});
+
+app.delete("/drills/:railId", (req, res) => {
+  monitor.stopDrill(req.params.railId);
+  res.json({ ok: true });
+});
+
+let offerCache: { at: number; report: OfferReport } | null = null;
+app.get("/cmc-offer", async (_req, res) => {
+  try {
+    if (!offerCache || Date.now() - offerCache.at > 120_000) {
+      let report: OfferReport;
+      try {
+        report = await scoreCmcOffer(cmc, engine.policy);
+      } catch {
+        report = await scoreCmcOffer(recorded, engine.policy);
+      }
+      offerCache = { at: Date.now(), report };
+    }
+    res.json(offerCache.report);
+  } catch (err) {
+    res.status(502).json({ error: (err as Error).message });
+  }
+});
+
+app.get("/judge", (_req, res) => res.sendFile(path.resolve("public/judge.html")));
+app.use("/", express.static(path.resolve("public")));
+
+const server = app.listen(PORT, () => {
+  console.log(`[paygate] ${MERCHANT.name} on http://localhost:${PORT}  (dashboard: /, paid API: /api/forecast)`);
+  console.log(`[paygate] CMC access: ${MODE === "replay" ? "recorded responses" : cmc.access}; polling every ${POLL_SECONDS}s`);
+  monitor.start();
+});
+
+const shutdown = () => {
+  clearInterval(retryTimer);
+  monitor.stop();
+  server.close();
+  process.exit(0);
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

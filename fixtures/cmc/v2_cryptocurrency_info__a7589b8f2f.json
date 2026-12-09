@@ -1,0 +1,167 @@
+{
+ "request": {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "address": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+   "skip_invalid": "true"
+  },
+  "recordedAt": "2026-12-07T20:13:07.330Z",
+  "access": "keyless"
+ },
+ "response": {
+  "httpStatus": 200,
+  "status": {
+   "timestamp": "2026-12-07T20:13:07.408Z",
+   "error_code": 0,
+   "error_message": null,
+   "elapsed": 14,
+   "credit_count": 1,
+   "notice": null
+  },
+  "data": {
+   "36148": {
+    "id": 36148,
+    "name": "World Liberty Financial USD",
+    "symbol": "USD1",
+    "category": "token",
+    "description": "World Liberty Financial USD (USD1) is a cryptocurrency and operates on the Solana platform. World Liberty Financial USD has a current supply of 2,107,502,792.80074. The last known price of World Liberty Financial USD is 0.99877945 USD and is up -0.00 over the last 24 hours. It is currently trading on 1878 active market(s) with $777,942,534.93 traded over the last 24 hours. More information can be found at https://www.worldlibertyfinancial.com/.",
+    "slug": "usd1",
+    "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/36148.png",
+    "subreddit": "",
+    "notice": "",
+    "tags": [
+     "stablecoin",
+     "asset-backed-stablecoin",
+     "usd-stablecoin",
+     "tron20-ecosystem",
+     "made-in-america",
+     "world-liberty-financial-portfolio",
+     "binance-ecosystem",
+     "binance-listing",
+     "wlfi-ecosystem"
+    ],
+    "tag-names": [
+     "Stablecoin",
+     "Asset-Backed Stablecoin",
+     "USD Stablecoin",
+     "Tron20 Ecosystem",
+     "Made in America",
+     "World Liberty Financial Portfolio",
+     "Binance Ecosystem",
+     "Binance Listing",
+     "WLFI Ecosystem"
+    ],
+    "tag-groups": [
+     "CATEGORY",
+     "CATEGORY",
+     "CATEGORY",
+     "PLATFORM",
+     "CATEGORY",
+     "CATEGORY",
+     "CATEGORY",
+     "CATEGORY",
+     "CATEGORY"
+    ],
+    "urls": {
+     "website": [
+      "https://www.worldlibertyfinancial.com/"
+     ],
+     "twitter": [
+      "https://twitter.com/worldlibertyfi"
+     ],
+     "message_board": [],
+     "chat": [
+      "https://t.me/defiant1s"
+     ],
+     "facebook": [],
+     "explorer": [
+      "https://etherscan.io/token/0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+      "https://solscan.io/token/USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "https://etherscan.io/address/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+     ],
+     "reddit": [],
+     "technical_doc": [
+      "https://static.worldlibertyfinancial.com/docs/gold-paper.pdf"
+     ],
+     "source_code": [
+      "https://github.com/worldliberty/usd1-smart-contracts"
+     ],
+     "announcement": []
+    },
+    "platform": {
+     "id": "5426",
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana",
+     "token_address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"
+    },
+    "date_added": "2025-04-13T05:37:56.000Z",
+    "twitter_username": "worldlibertyfi",
+    "is_hidden": 0,
+    "contract_address": [
+     {
+      "contract_address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "platform": {
+       "name": "Solana",
+       "coin": {
+        "id": "5426",
+        "name": "Solana",
+        "symbol": "SOL",
+        "slug": "solana"
+       }
+      }
+     },
+     {
+      "contract_address": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+      "platform": {
+       "name": "Ethereum",
+       "coin": {
+        "id": "1027",
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "slug": "ethereum"
+       }
+      }
+     },
+     {
+      "contract_address": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+      "platform": {
+       "name": "BNB Smart Chain (BEP20)",
+       "coin": {
+        "id": "1839",
+        "name": "BNB",
+        "symbol": "BNB",
+        "slug": "bnb"
+       }
+      }
+     },
+     {
+      "contract_address": "TPFqcBAaaUMCSVRCqPaQ9QnzKhmuoLR6Rc",
+      "platform": {
+       "name": "Tron20",
+       "coin": {
+        "id": "1958",
+        "name": "TRON",
+        "symbol": "TRX",
+        "slug": "tron"
+       }
+      }
+     },
+     {
+      "contract_address": "0x05fabd1b12e39967a3c24e91b7b8f67719a6dacee74f3c8b9fb7d93e855437d2",
+      "platform": {
+       "name": "Aptos",
+       "coin": {
+        "id": "21794",
+        "name": "Aptos",
+        "symbol": "APT",
+        "slug": "aptos"
+       }
+      }
+     }
+    ],
+    "infinite_supply": false
+   }
+  }
+ }
+}

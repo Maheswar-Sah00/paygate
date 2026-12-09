@@ -1,0 +1,512 @@
+{
+  "fetchedAt": "2026-12-07T20:13:09.417Z",
+  "url": "https://pro-api.coinmarketcap.com/x402/v3/cryptocurrency/quotes/latest?id=1",
+  "resource": "https://pro-api.coinmarketcap.com/x402/v3/cryptocurrency/quotes/latest",
+  "httpStatus": 402,
+  "rows": [
+    {
+      "network": "eip155:56",
+      "networkName": "BNB Chain",
+      "asset": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+      "assetShort": "0xcE24…6666",
+      "tokenName": "United Stables",
+      "transferMethod": "permit2-exact",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000000000000000",
+      "decimals": 18,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 39120,
+        "symbol": "U",
+        "name": "United Stables"
+      },
+      "verified": true,
+      "verifyReason": "CMC #39120 United Stables",
+      "price": 1.0000920430560762,
+      "volume24h": 295623228.2692266,
+      "costUsd": 0.010000920430560762,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$1.0001",
+            "limit": "±0.50%",
+            "message": "U holds its peg at $1.0001"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "+0.04%",
+            "limit": "±1%",
+            "message": "1h move 0.04%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$295.6M",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $295.6M"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$1.6B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $1.6B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    },
+    {
+      "network": "eip155:56",
+      "networkName": "BNB Chain",
+      "asset": "0xcE24439F2D9C6a2289F741120FE202248B666666",
+      "assetShort": "0xcE24…6666",
+      "tokenName": "United Stables",
+      "transferMethod": "eip3009",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000000000000000",
+      "decimals": 18,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 39120,
+        "symbol": "U",
+        "name": "United Stables"
+      },
+      "verified": true,
+      "verifyReason": "CMC #39120 United Stables",
+      "price": 1.0000920430560762,
+      "volume24h": 295623228.2692266,
+      "costUsd": 0.010000920430560762,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$1.0001",
+            "limit": "±0.50%",
+            "message": "U holds its peg at $1.0001"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "+0.04%",
+            "limit": "±1%",
+            "message": "1h move 0.04%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$295.6M",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $295.6M"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$1.6B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $1.6B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    },
+    {
+      "network": "eip155:8453",
+      "networkName": "Base",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "assetShort": "0x8335…2913",
+      "tokenName": "USD Coin",
+      "transferMethod": "eip3009",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000",
+      "decimals": 6,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 3408,
+        "symbol": "USDC",
+        "name": "USDC"
+      },
+      "verified": true,
+      "verifyReason": "CMC #3408 USDC",
+      "price": 0.9999784992660913,
+      "volume24h": 19796545574.53807,
+      "costUsd": 0.009999784992660913,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$1.0000",
+            "limit": "±0.50%",
+            "message": "USDC holds its peg at $1.0000"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "+0.00%",
+            "limit": "±1%",
+            "message": "1h move 0.00%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$19.8B",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $19.8B"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$69.3B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $69.3B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    },
+    {
+      "network": "eip155:56",
+      "networkName": "BNB Chain",
+      "asset": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+      "assetShort": "0x8AC7…580d",
+      "tokenName": "USD Coin",
+      "transferMethod": "permit2-exact",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000000000000000",
+      "decimals": 18,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 3408,
+        "symbol": "USDC",
+        "name": "USDC"
+      },
+      "verified": true,
+      "verifyReason": "CMC #3408 USDC",
+      "price": 0.9999784992660913,
+      "volume24h": 19796545574.53807,
+      "costUsd": 0.009999784992660913,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$1.0000",
+            "limit": "±0.50%",
+            "message": "USDC holds its peg at $1.0000"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "+0.00%",
+            "limit": "±1%",
+            "message": "1h move 0.00%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$19.8B",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $19.8B"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$69.3B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $69.3B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    },
+    {
+      "network": "eip155:56",
+      "networkName": "BNB Chain",
+      "asset": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+      "assetShort": "0x8d0D…8B0d",
+      "tokenName": "World Liberty Financial USD",
+      "transferMethod": "permit2-exact",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000000000000000",
+      "decimals": 18,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 36148,
+        "symbol": "USD1",
+        "name": "World Liberty Financial USD"
+      },
+      "verified": true,
+      "verifyReason": "CMC #36148 World Liberty Financial USD",
+      "price": 0.9987079592570273,
+      "volume24h": 776429477.0053701,
+      "costUsd": 0.009987079592570274,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$0.9987",
+            "limit": "±0.50%",
+            "message": "USD1 holds its peg at $0.9987"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "-0.02%",
+            "limit": "±1%",
+            "message": "1h move -0.02%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$776.4M",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $776.4M"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$2.1B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $2.1B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    },
+    {
+      "network": "eip155:56",
+      "networkName": "BNB Chain",
+      "asset": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+      "assetShort": "0x8d0D…8B0d",
+      "tokenName": "World Liberty Financial USD",
+      "transferMethod": "eip3009",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000000000000000",
+      "decimals": 18,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 36148,
+        "symbol": "USD1",
+        "name": "World Liberty Financial USD"
+      },
+      "verified": true,
+      "verifyReason": "CMC #36148 World Liberty Financial USD",
+      "price": 0.9987079592570273,
+      "volume24h": 776429477.0053701,
+      "costUsd": 0.009987079592570274,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$0.9987",
+            "limit": "±0.50%",
+            "message": "USD1 holds its peg at $0.9987"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "-0.02%",
+            "limit": "±1%",
+            "message": "1h move -0.02%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$776.4M",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $776.4M"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$2.1B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $2.1B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    },
+    {
+      "network": "eip155:56",
+      "networkName": "BNB Chain",
+      "asset": "0x55d398326f99059fF775485246999027B3197955",
+      "assetShort": "0x55d3…7955",
+      "tokenName": "Tether USD",
+      "transferMethod": "permit2-exact",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "amountAtomic": "10000000000000000",
+      "decimals": 18,
+      "amountTokens": 0.01,
+      "identity": {
+        "id": 825,
+        "symbol": "USDT",
+        "name": "Tether USDt"
+      },
+      "verified": true,
+      "verifyReason": "CMC #825 Tether USDt",
+      "price": 0.9994267677083172,
+      "volume24h": 74246445497.7247,
+      "costUsd": 0.009994267677083172,
+      "assessment": {
+        "level": "ok",
+        "checks": [
+          {
+            "id": "peg",
+            "level": "ok",
+            "value": "$0.9994",
+            "limit": "±0.50%",
+            "message": "USDT holds its peg at $0.9994"
+          },
+          {
+            "id": "move1h",
+            "level": "ok",
+            "value": "-0.01%",
+            "limit": "±1%",
+            "message": "1h move -0.01%"
+          },
+          {
+            "id": "liquidity",
+            "level": "ok",
+            "value": "$74.2B",
+            "limit": "≥ $1.0M",
+            "message": "24h volume $74.2B"
+          },
+          {
+            "id": "size",
+            "level": "ok",
+            "value": "$172.6B",
+            "limit": "≥ $50.0M",
+            "message": "market cap $172.6B"
+          },
+          {
+            "id": "stale",
+            "level": "ok",
+            "value": "1.1 min old",
+            "limit": "< 30 min",
+            "message": "CMC data is fresh"
+          }
+        ],
+        "headline": "healthy"
+      }
+    }
+  ],
+  "best": {
+    "network": "eip155:8453",
+    "networkName": "Base",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "assetShort": "0x8335…2913",
+    "tokenName": "USD Coin",
+    "transferMethod": "eip3009",
+    "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+    "amountAtomic": "10000",
+    "decimals": 6,
+    "amountTokens": 0.01,
+    "identity": {
+      "id": 3408,
+      "symbol": "USDC",
+      "name": "USDC"
+    },
+    "verified": true,
+    "verifyReason": "CMC #3408 USDC",
+    "price": 0.9999784992660913,
+    "volume24h": 19796545574.53807,
+    "costUsd": 0.009999784992660913,
+    "assessment": {
+      "level": "ok",
+      "checks": [
+        {
+          "id": "peg",
+          "level": "ok",
+          "value": "$1.0000",
+          "limit": "±0.50%",
+          "message": "USDC holds its peg at $1.0000"
+        },
+        {
+          "id": "move1h",
+          "level": "ok",
+          "value": "+0.00%",
+          "limit": "±1%",
+          "message": "1h move 0.00%"
+        },
+        {
+          "id": "liquidity",
+          "level": "ok",
+          "value": "$19.8B",
+          "limit": "≥ $1.0M",
+          "message": "24h volume $19.8B"
+        },
+        {
+          "id": "size",
+          "level": "ok",
+          "value": "$69.3B",
+          "limit": "≥ $50.0M",
+          "message": "market cap $69.3B"
+        },
+        {
+          "id": "stale",
+          "level": "ok",
+          "value": "1.1 min old",
+          "limit": "< 30 min",
+          "message": "CMC data is fresh"
+        }
+      ],
+      "headline": "healthy"
+    }
+  }
+}

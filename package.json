@@ -1,0 +1,35 @@
+{
+  "name": "paygate",
+  "version": "1.0.0",
+  "description": "Checkout guard for x402 sellers: pulls a stablecoin from your payment offer the moment CoinMarketCap data says it is breaking",
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "agent": "tsx demo/agent.ts",
+    "score-cmc": "tsx scripts/score-cmc-offer.ts",
+    "backtest": "tsx scripts/backtest.ts",
+    "record": "tsx scripts/record-history.ts",
+    "typecheck": "tsc --noEmit",
+    "wallets": "tsx scripts/new-wallets.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@x402/core": "^2.33.0",
+    "@x402/evm": "^2.33.0",
+    "@x402/express": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

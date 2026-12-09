@@ -1,0 +1,378 @@
+{
+ "request": {
+  "endpoint": "/v3/cryptocurrency/quotes/latest",
+  "params": {
+   "id": "39120,3408,36148",
+   "convert_id": "2781"
+  },
+  "recordedAt": "2026-12-07T20:04:14.742Z",
+  "access": "keyless"
+ },
+ "response": {
+  "status": {
+   "timestamp": "2026-12-07T20:04:14.783Z",
+   "error_code": "0",
+   "error_message": "",
+   "elapsed": 30,
+   "credit_count": 1
+  },
+  "data": [
+   {
+    "tags": [
+     {
+      "slug": "medium-of-exchange",
+      "name": "Medium of Exchange",
+      "category": "INDUSTRY"
+     },
+     {
+      "slug": "stablecoin",
+      "name": "Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "asset-backed-stablecoin",
+      "name": "Asset-Backed Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "stellar-ecosystem",
+      "name": "Stellar Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "coinbase-ventures-portfolio",
+      "name": "Coinbase Ventures Portfolio",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "usd-stablecoin",
+      "name": "USD Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "xdc-ecosystem",
+      "name": "XDC Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "ethereum-pow-ecosystem",
+      "name": "Ethereum PoW Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "fiat-stablecoin",
+      "name": "Fiat Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "tron20-ecosystem",
+      "name": "Tron20 Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "venom-ecosystem",
+      "name": "Venom Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "made-in-america",
+      "name": "Made in America",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "world-liberty-financial-portfolio",
+      "name": "World Liberty Financial Portfolio",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "sonic-ecosystem",
+      "name": "Sonic Ecosystem",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "binance-ecosystem",
+      "name": "Binance Ecosystem",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "binance-listing",
+      "name": "Binance Listing",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "hyperevm-ecosystem",
+      "name": "HyperEVM Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "etherlink-ecosystem",
+      "name": "Etherlink Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "unichain-ecosystem",
+      "name": "Unichain Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "vector-smart-chain-ecosystem",
+      "name": "Vector Smart Chain Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "sophon-ecosystem",
+      "name": "Sophon Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "monad-ecosystem",
+      "name": "Monad Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "xlayer-ecosystem",
+      "name": "Xlayer Ecosystem",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "arc-ecosystem",
+      "name": "Arc Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "elysium-ecosystem",
+      "name": "Elysium Ecosystem",
+      "category": "PLATFORM"
+     }
+    ],
+    "id": 3408,
+    "name": "USDC",
+    "symbol": "USDC",
+    "slug": "usd-coin",
+    "is_active": 1,
+    "infinite_supply": false,
+    "is_fiat": 0,
+    "circulating_supply": 69297239470.88922,
+    "total_supply": 69297239470.88922,
+    "max_supply": null,
+    "date_added": "2018-10-08T00:00:00.000Z",
+    "num_market_pairs": 48122,
+    "cmc_rank": 4,
+    "last_updated": "2026-12-07T20:04:07.103Z",
+    "tvl_ratio": null,
+    "platform": {
+     "id": 1027,
+     "slug": "ethereum",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "token_address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    "self_reported_circulating_supply": 60901219650.23,
+    "self_reported_market_cap": 60895724996.001335,
+    "minted_market_cap": 69290987307.6,
+    "quote": [
+     {
+      "id": 2781,
+      "symbol": "USD",
+      "price": 0.9999097775995256,
+      "volume_24h": 19618193242.71155,
+      "volume_change_24h": 31.935876863899,
+      "cex_volume_24h": 17738486860.17556,
+      "dex_volume_24h": 1879706382.536013,
+      "percent_change_1h": 0.003704411456,
+      "percent_change_24h": 0.011886537185,
+      "percent_change_7d": 0.006904732139,
+      "percent_change_30d": 0.013157155556,
+      "percent_change_60d": 0.012827516749,
+      "percent_change_90d": -0.002225129145,
+      "market_cap": 69290987307.59792,
+      "market_cap_dominance": 4.0082,
+      "fully_diluted_market_cap": 69290987307.6,
+      "minted_market_cap": 69290987307.6,
+      "tvl": null,
+      "last_updated": "2026-12-07T20:03:02.000Z"
+     }
+    ]
+   },
+   {
+    "tags": [
+     {
+      "slug": "stablecoin",
+      "name": "Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "asset-backed-stablecoin",
+      "name": "Asset-Backed Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "usd-stablecoin",
+      "name": "USD Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "tron20-ecosystem",
+      "name": "Tron20 Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "made-in-america",
+      "name": "Made in America",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "world-liberty-financial-portfolio",
+      "name": "World Liberty Financial Portfolio",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "binance-ecosystem",
+      "name": "Binance Ecosystem",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "binance-listing",
+      "name": "Binance Listing",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "wlfi-ecosystem",
+      "name": "WLFI Ecosystem",
+      "category": "CATEGORY"
+     }
+    ],
+    "id": 36148,
+    "name": "World Liberty Financial USD",
+    "symbol": "USD1",
+    "slug": "usd1",
+    "is_active": 1,
+    "infinite_supply": false,
+    "is_fiat": 0,
+    "circulating_supply": 2107502792.80074,
+    "total_supply": 2107502792.80074,
+    "max_supply": null,
+    "date_added": "2025-04-13T05:37:56.000Z",
+    "num_market_pairs": 1878,
+    "cmc_rank": 32,
+    "last_updated": "2026-12-07T20:04:12.159Z",
+    "tvl_ratio": null,
+    "platform": {
+     "id": 5426,
+     "slug": "solana",
+     "name": "Solana",
+     "symbol": "SOL",
+     "token_address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"
+    },
+    "self_reported_circulating_supply": null,
+    "self_reported_market_cap": null,
+    "minted_market_cap": 2105055904.72,
+    "quote": [
+     {
+      "id": 2781,
+      "symbol": "USD",
+      "price": 0.9988389633055751,
+      "volume_24h": 778930830.9266756,
+      "volume_change_24h": -0.231379623756,
+      "cex_volume_24h": 767188138.7290536,
+      "dex_volume_24h": 11742692.197621863,
+      "percent_change_1h": -0.012619075854,
+      "percent_change_24h": 0.011669607435,
+      "percent_change_7d": 0.008395625577,
+      "percent_change_30d": 0.129360448316,
+      "percent_change_60d": -0.029408565212,
+      "percent_change_90d": -0.096385353197,
+      "market_cap": 2105055904.7246954,
+      "market_cap_dominance": 0.1217,
+      "fully_diluted_market_cap": 2105055904.72,
+      "minted_market_cap": 2105055904.72,
+      "tvl": null,
+      "last_updated": "2026-12-07T20:03:02.000Z"
+     }
+    ]
+   },
+   {
+    "tags": [
+     {
+      "slug": "stablecoin",
+      "name": "Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "asset-backed-stablecoin",
+      "name": "Asset-Backed Stablecoin",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "tron20-ecosystem",
+      "name": "Tron20 Ecosystem",
+      "category": "PLATFORM"
+     },
+     {
+      "slug": "binance-ecosystem",
+      "name": "Binance Ecosystem",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "binance-listing",
+      "name": "Binance Listing",
+      "category": "CATEGORY"
+     },
+     {
+      "slug": "robinhood-ecosystem",
+      "name": "Robinhood Ecosystem",
+      "category": "CATEGORY"
+     }
+    ],
+    "id": 39120,
+    "name": "United Stables",
+    "symbol": "U",
+    "slug": "united-stables",
+    "is_active": 1,
+    "infinite_supply": true,
+    "is_fiat": 0,
+    "circulating_supply": 1612144935.43,
+    "total_supply": 1612144935.43,
+    "max_supply": null,
+    "date_added": "2025-12-12T08:13:26.000Z",
+    "num_market_pairs": 1170,
+    "cmc_rank": 37,
+    "last_updated": "2026-12-07T20:04:07.160Z",
+    "tvl_ratio": null,
+    "platform": {
+     "id": 1027,
+     "slug": "ethereum",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "token_address": "0xce24439f2d9c6a2289f741120fe202248b666666"
+    },
+    "self_reported_circulating_supply": 1612144935.43,
+    "self_reported_market_cap": 1612087456.790192,
+    "minted_market_cap": 1612087456.79,
+    "quote": [
+     {
+      "id": 2781,
+      "symbol": "USD",
+      "price": 0.9999643464811724,
+      "volume_24h": 295750009.54063416,
+      "volume_change_24h": -6.07777485057,
+      "cex_volume_24h": 284812273.13004655,
+      "dex_volume_24h": 10937736.410587778,
+      "percent_change_1h": -0.014171405776,
+      "percent_change_24h": 0.070992213589,
+      "percent_change_7d": 0.101129564296,
+      "percent_change_30d": 0.101416353435,
+      "percent_change_60d": 0.081091809635,
+      "percent_change_90d": 0.071085592374,
+      "market_cap": 1612087456.790192,
+      "market_cap_dominance": 0.0933,
+      "fully_diluted_market_cap": 1612087456.79,
+      "minted_market_cap": 1612087456.79,
+      "tvl": null,
+      "last_updated": "2026-12-07T20:03:02.000Z"
+     }
+    ]
+   }
+  ]
+ }
+}

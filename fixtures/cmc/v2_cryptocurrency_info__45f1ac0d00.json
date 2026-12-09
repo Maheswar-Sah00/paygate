@@ -1,0 +1,20 @@
+{
+ "request": {
+  "endpoint": "/v2/cryptocurrency/info",
+  "params": {
+   "address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+   "skip_invalid": "true"
+  },
+  "recordedAt": "2026-12-07T20:13:05.494Z",
+  "access": "keyless"
+ },
+ "response": {
+  "httpStatus": 400,
+  "status": {
+   "timestamp": "2026-12-07T20:13:05.559Z",
+   "error_code": "400",
+   "error_message": "CMC /v2/cryptocurrency/info failed: HTTP 400 400 Invalid value for 'slug': 'null'"
+  },
+  "data": null
+ }
+}
