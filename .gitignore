@@ -8,3 +8,5 @@ data/evidence/cmc-calls.jsonl
 data/rail-status.json
 data/secret
 data/receipts.jsonl
+
+data/backup-*/
