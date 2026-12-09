@@ -226,6 +226,8 @@ export interface RailState {
   assessment: Assessment | null;
   history: Array<{ at: string; price: number | null; level: Level }>;
   restoredBy?: string;
+  /** Set when a person pulled the coin by hand rather than PayGate pulling it on CMC data. */
+  pulledBy?: string;
 }
 
 export interface RailEvent {
@@ -275,12 +277,15 @@ export class HealthEngine extends EventEmitter {
 
     if (a.level === "pause") {
       st.okStreak = 0;
+      st.pulledBy = undefined;
       if (st.status !== "paused") this.move(st, "paused", a.headline, at, "rail_paused");
       else st.reason = a.headline;
     } else if (st.status === "paused" || st.status === "awaiting-restore") {
       if (firstSample && a.level === "ok") {
         this.move(st, "active", "healthy on first CMC check", at, "rail_active");
-      } else if (a.level === "ok") {
+      } else if (a.level === "ok" || (st.pulledBy && a.level === "watch")) {
+        // A coin PayGate pulled needs fully healthy readings. One a person pulled by hand only needs
+        // readings that wouldn't pull it, or a coin on watch (accepted before the pull) could never return.
         st.okStreak += 1;
         if (st.status === "paused" && st.okStreak >= this.policy.recoverSamples) {
           if (this.policy.humanRestore) this.move(st, "awaiting-restore", `healthy for ${st.okStreak} samples; waiting for a person to restore`, at, "rail_awaiting_restore");
@@ -332,6 +337,7 @@ export class HealthEngine extends EventEmitter {
     const st = this.mustGet(railId);
     if (st.status !== "awaiting-restore") throw new Error(`${railId} is ${st.status}; only a rail waiting for restore can be restored`);
     st.restoredBy = by;
+    st.pulledBy = undefined;
     this.move(st, "active", `restored by ${by}`, new Date().toISOString(), "rail_restored", by);
     return st;
   }
@@ -339,6 +345,7 @@ export class HealthEngine extends EventEmitter {
   pause(railId: string, by: string, reason: string): RailState {
     const st = this.mustGet(railId);
     st.okStreak = 0;
+    st.pulledBy = by;
     this.move(st, "paused", `${reason} (paused by ${by})`, new Date().toISOString(), "rail_paused", by);
     return st;
   }

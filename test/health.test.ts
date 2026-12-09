@@ -94,6 +94,20 @@ test("watch samples do not count towards recovery", () => {
   assert.equal(e.state(usdc.id)!.status, "paused");
 });
 
+test("a coin on watch that a person pulled can come back; a coin PayGate pulled still needs healthy data", () => {
+  const e = new HealthEngine([usdc]);
+  e.ingest(usdc.id, sample(1), NOW);
+  e.ingest(usdc.id, sample(0.9975), NOW);
+  assert.equal(e.state(usdc.id)!.status, "watch");
+  e.pause(usdc.id, "Priya", "drill");
+  for (let i = 0; i < 3; i++) e.ingest(usdc.id, sample(0.9975), NOW);
+  assert.equal(e.state(usdc.id)!.status, "awaiting-restore", "watch readings count after a hand pull");
+  e.restore(usdc.id, "Priya");
+  e.ingest(usdc.id, sample(0.9), NOW);
+  for (let i = 0; i < 3; i++) e.ingest(usdc.id, sample(0.9975), NOW);
+  assert.equal(e.state(usdc.id)!.status, "paused", "after a CMC pull, watch readings do not count");
+});
+
 const v = (r: (typeof DEMO_RAILS)[number]): VerifiedRail => ({ ...r, cmcId: 1, identity: null, verified: true, verifyReason: "", verifyCall: null });
 
 test("a $0.01 price is 10000 atomic USDC", () => {
