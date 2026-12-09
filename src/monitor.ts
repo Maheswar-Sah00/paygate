@@ -1,6 +1,7 @@
 import type { CmcClient } from "./cmc/client.js";
 import { DEX_PLATFORMS, dexToken, quotesLatest, type DexReading, type HistoryPoint } from "./cmc/api.js";
 import type { HealthEngine, Sample } from "./health.js";
+import { MarketWatch, readMarket, STRESS_OVERRIDES } from "./marketStress.js";
 import type { Ledger } from "./ledger.js";
 import type { VerifiedRail } from "./rails.js";
 
@@ -23,7 +24,12 @@ export class Monitor {
     private readonly ledger: Ledger,
     private readonly pollSeconds: number,
     private readonly dexSeconds = 300,
+    private readonly marketSeconds = 900,
   ) {}
+
+  readonly market = new MarketWatch();
+  /** Set by the stress drill: keep the tightened limits on whatever CMC's global data says. */
+  stressDrill = false;
 
   start(): void {
     void this.poll();
@@ -43,6 +49,7 @@ export class Monitor {
       const { quotes, call } = await quotesLatest(this.cmc, live.map((r) => r.cmcId!));
       this.lastError = null;
       this.lastPollAt = now.toISOString();
+      await this.refreshMarket(now);
       await this.refreshDex(live, now);
       for (const rail of live) {
         const q = quotes.get(rail.cmcId!);
@@ -85,6 +92,33 @@ export class Monitor {
       } catch (err) {
         this.dexError = err instanceof Error ? err.message : String(err);
       }
+    }
+  }
+
+  /**
+   * Whole-market reading from CMC every marketSeconds. Stress tightens the limits on every rail; calm relaxes them.
+   * A failed read keeps the current setting: it never relaxes limits on missing data.
+   */
+  private async refreshMarket(now: Date): Promise<void> {
+    const last = this.market.latest;
+    if (last && now.getTime() - Date.parse(last.at) < this.marketSeconds * 1000) return;
+    try {
+      const reading = await readMarket(this.cmc, this.cmc.access === "keyed");
+      const before = this.market.verdict.stressed;
+      const v = this.market.add(reading);
+      this.market.lastError = null;
+      if (v.stressed !== before) {
+        this.engine.setOverrides(v.stressed || this.stressDrill ? STRESS_OVERRIDES : null);
+        this.ledger.add(
+          "notice",
+          v.stressed
+            ? `Market stress (${v.reasons.join("; ")}): tightened limits to ±${(STRESS_OVERRIDES.pegPauseBps! / 100).toFixed(2)}% peg, ${STRESS_OVERRIDES.stableMove1hPausePct}% 1h move`
+            : "Market calm again on CMC global data: back to normal limits",
+          { data: { market: reading } },
+        );
+      }
+    } catch (err) {
+      this.market.lastError = err instanceof Error ? err.message : String(err);
     }
   }
 

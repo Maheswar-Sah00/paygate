@@ -245,10 +245,11 @@ export interface RailEvent {
  */
 export class HealthEngine extends EventEmitter {
   private readonly states = new Map<string, RailState>();
+  private overrides: Partial<HealthPolicy> | null = null;
 
   constructor(
     readonly rails: Rail[],
-    readonly policy: HealthPolicy = DEFAULT_POLICY,
+    readonly basePolicy: HealthPolicy = DEFAULT_POLICY,
   ) {
     super();
     const now = new Date().toISOString();
@@ -298,6 +299,20 @@ export class HealthEngine extends EventEmitter {
 
     this.emitEvent({ type: "rail_sample", railId, at, status: st.status, reason: st.reason, sample, assessment: a });
     return st;
+  }
+
+  /** The limits in force now: the base policy, tightened while the market is stressed. */
+  get policy(): HealthPolicy {
+    return this.overrides ? { ...this.basePolicy, ...this.overrides } : this.basePolicy;
+  }
+
+  get tightened(): boolean {
+    return this.overrides !== null;
+  }
+
+  /** Tighten (or, with null, relax) the limits. The next sample for each rail is judged on them. */
+  setOverrides(o: Partial<HealthPolicy> | null): void {
+    this.overrides = o;
   }
 
   /**

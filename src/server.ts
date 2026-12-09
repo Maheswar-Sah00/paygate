@@ -16,6 +16,7 @@ import { persistRailStatus } from "./railStore.js";
 import { Alerter, loadSecret, verifyRestoreToken } from "./alerts.js";
 import { restorePage, type RestorePageOptions } from "./restorePage.js";
 import { Receipts, type Receipt } from "./receipts.js";
+import { STRESS_OVERRIDES } from "./marketStress.js";
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 4020);
@@ -170,6 +171,9 @@ app.get("/state", (_req, res) => {
     merchant: { ...MERCHANT, payTo, products: PRODUCTS },
     cmc: { access: MODE === "replay" ? "replay" : cmc.access, mode: MODE, pollSeconds: POLL_SECONDS, lastPollAt: monitor.lastPollAt, lastError: monitor.lastError, recentCalls: [...cmc.recent, ...recorded.recent].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25) },
     policy: engine.policy,
+    market: { latest: monitor.market.latest, stressed: monitor.market.verdict.stressed, reasons: monitor.market.verdict.reasons, tightened: engine.tightened, drill: monitor.stressDrill, error: monitor.market.lastError },
+    alerts: { channels: alerter.channels, sent: alerter.sent.slice(0, 10) },
+    receipts: { count: receipts.list.length, latest: receipts.list.slice(-5).reverse() },
     rails: rails.map(railView),
     totals: ledger.totals(),
     drills: monitor.drillState(),
@@ -249,6 +253,16 @@ app.post("/receipts/verify", (req, res) => {
   const r = req.body as Receipt;
   if (!r || typeof r.sig !== "string") return void res.status(400).json({ error: "send a receipt JSON body" });
   res.json({ valid: receipts.verify(r) });
+});
+
+/** Stress drill: apply the tightened limits by hand, to show what a market crash does to the checkout. Labelled as a drill everywhere. */
+app.post("/market/drill", (req, res) => {
+  const marketDrill = Boolean(req.body?.on);
+  monitor.stressDrill = marketDrill;
+  engine.setOverrides(marketDrill || monitor.market.verdict.stressed ? STRESS_OVERRIDES : null);
+  ledger.add("notice", marketDrill ? "Stress drill on: limits tightened as if CMC showed a market crash" : "Stress drill off: limits follow CMC global data again");
+  void monitor.poll();
+  res.json({ ok: true, drill: marketDrill, policy: engine.policy });
 });
 
 app.get("/alerts", (_req, res) => res.json({ channels: alerter.channels, publicUrl: PUBLIC_URL, sent: alerter.sent }));
