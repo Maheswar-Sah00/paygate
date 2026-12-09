@@ -374,6 +374,8 @@ function renderHeader() {
   else if (!on.length) h = `Every coin paused. <span class="dim">No sale beats a broken coin.</span>`;
   else if (waiting.length) h = `${and(waiting)} is healthy again. <span class="dim">Restore it when you're ready.</span>`;
   else if (off.length) h = `${and(off)} pulled. <span class="dim">Agents pay in ${and(on)}.</span>`;
+  else if (state.market.tightened) h = `Taking ${and(on)}. <span class="dim">Market stressed, limits tightened.</span>`;
+  else if (state.rails.some((r) => r.status === "watch")) h = `Taking ${and(on)}. <span class="dim">${and(state.rails.filter((r) => r.status === "watch").map((r) => r.symbol))} on watch.</span>`;
   else h = `Taking ${and(on)}. <span class="dim">Every coin is holding.</span>`;
   $("#headline").innerHTML = h;
   $("#tokens").innerHTML = state.rails.map((r) => `<span class="tok${r.accepting ? "" : " off"}"><i>${esc(r.symbol[0])}</i>${esc(r.symbol)}</span>`).join("");

@@ -23,7 +23,7 @@ export class Monitor {
     private readonly rails: VerifiedRail[],
     private readonly ledger: Ledger,
     private readonly pollSeconds: number,
-    private readonly dexSeconds = 300,
+    private readonly dexSeconds = 600,
     private readonly marketSeconds = 900,
   ) {}
 

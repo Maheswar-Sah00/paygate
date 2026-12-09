@@ -20,7 +20,7 @@ x402 lets any API charge agents per call in stablecoins. A seller lists the coin
 
 Meet Priya. She sells hyperlocal weather forecasts to AI agents for $0.01 a call, paid over x402 in USDC or EURC on Base.
 
-1. **Every minute PayGate asks CoinMarketCap about each coin she accepts:** price against its peg, 1-hour move, 24-hour volume, market cap, and how fresh the data is. Every 5 minutes it also reads CMC's on-chain data for the exact contract (`/v1/dex/token`): where the coin trades on-chain right now, its 24-hour on-chain range, and pool liquidity. A coin can look fine in the market quote while it breaks on-chain; PayGate pulls it on either.
+1. **Every minute PayGate asks CoinMarketCap about each coin she accepts:** price against its peg, 1-hour move, 24-hour volume, market cap, and how fresh the data is. Every 10 minutes it also reads CMC's on-chain data for the exact contract (`/v1/dex/token`): where the coin trades on-chain right now, its 24-hour on-chain range, and pool liquidity. A coin can look fine in the market quote while it breaks on-chain; PayGate pulls it on either.
 2. **One bad reading and the coin is pulled from the offer.** Agents asking for a forecast get a 402 that lists only healthy coins. A buyer that already signed a payment in the pulled coin is refused at verify and again at settle (x402 server hooks `onBeforeVerify` / `onBeforeSettle`), with a fresh offer to pay in a coin that is holding.
 3. **EURC is charged in dollars at CMC's live price**, so a euro coin earns Priya exactly $0.01, not €0.01.
 4. **A pulled coin never comes back on its own.** After 3 healthy readings in a row it waits for Priya to press Restore. That holds across restarts too: a coin pulled before the server restarts stays pulled.
@@ -162,6 +162,10 @@ Keyless (`https://pro-api.coinmarketcap.com/public-api`) and keyed (`X-CMC_PRO_A
 - `fixtures/cmc/*.json` are raw CMC responses, recorded by `npm run record` and `npm run score-cmc`, with the request and recording time in each file.
 - `results/cmc-offer.md`: CMC's live x402 offer scored by PayGate.
 
+## Live, on 9 December 2026
+
+With a free CMC key, PayGate took three real x402 payments in USDC on Base Sepolia, each with a signed receipt carrying CMC's price (`$0.9999`) and on-chain reading (`$155M` liquidity). CMC's Fear & Greed index read **4, "Extreme fear"**, so PayGate tightened every coin's limits on its own (pull at ±0.30% instead of ±0.50%). EURC stayed accepted but on watch: only `$2.0M` of on-chain liquidity on Base.
+
 ## Backtest
 
 `npm run backtest` replays real depegs from CMC history (USDC and DAI in March 2023, UST in May 2022, and others listed in `src/scenarios.ts`), plus a year each of healthy USDC, USDT and EURC to count false alarms. For every event it reports the price at which PayGate pulled the coin, and how many off-peg readings a stock checkout accepted compared with PayGate. A sale is judged on what PayGate knew from the reading before it, so its one-reading lag is counted.
@@ -178,7 +182,7 @@ The backtest needs CMC price history (`/v5/cryptocurrency/ohlcv/historical`), wh
 2. **x402 docs vs live offer.** The docs describe payment on Base only; the live 402 also offers BNB Chain (United Stables, USDC, USD1, USDT). The pay-to address in the live offer (`0x3C5f…3eeA`) differs from the one in the docs.
 3. **Keyless limits arrive early.** Error 1022 appeared after a handful of calls during development. The client now waits 90 seconds after a 1022 instead of retrying, and falls back to recorded responses for identity checks.
 4. **`stablecoin_24h_percentage_change` in global metrics is a volume change, not a supply change.** It read -32% on a calm day. PayGate compares `stablecoin_market_cap` with its own reading from 24 hours earlier instead.
-5. **History needs a paid plan.** Replaying real depegs needs `/v5/cryptocurrency/ohlcv/historical`, which isn't on the free plan.
+5. **History needs a paid plan.** Confirmed with a free Basic key: `/v1`, `/v2` and `/v5/cryptocurrency/ohlcv/historical` all return error 1006, "Your API Key subscription plan doesn't support this endpoint". Replaying real depegs needs `/v5/cryptocurrency/ohlcv/historical`, which isn't on the free plan.
 
 ## Project layout
 
