@@ -6,3 +6,5 @@ data/ledger.jsonl
 data/evidence/cmc-calls.jsonl
 *.log
 data/rail-status.json
+data/secret
+data/receipts.jsonl

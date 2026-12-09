@@ -13,6 +13,8 @@ import { SCENARIOS } from "./scenarios.js";
 import { loadScenario } from "./history.js";
 import { scoreCmcOffer, type OfferReport } from "./cmcOffer.js";
 import { persistRailStatus } from "./railStore.js";
+import { Alerter, loadSecret, verifyRestoreToken } from "./alerts.js";
+import { restorePage, type RestorePageOptions } from "./restorePage.js";
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 4020);
@@ -70,6 +72,18 @@ for (const id of keptPulled) ledger.add("notice", `${id} was pulled before the r
 const checkout = createCheckout({ rails, engine, ledger, payTo, products: PRODUCTS });
 const monitor = new Monitor(cmc, engine, rails, ledger, POLL_SECONDS);
 
+const PUBLIC_URL = env.PUBLIC_URL || `http://localhost:${PORT}`;
+const SECRET = loadSecret(path.resolve("data/secret"), env.PAYGATE_SECRET);
+const alerter = new Alerter({
+  publicUrl: PUBLIC_URL,
+  merchantName: MERCHANT.name,
+  resendApiKey: env.RESEND_API_KEY,
+  emailTo: env.ALERT_EMAIL_TO,
+  emailFrom: env.ALERT_EMAIL_FROM || undefined,
+  webhookUrl: env.ALERT_WEBHOOK_URL || undefined,
+  secret: SECRET,
+});
+
 const clients = new Set<Response>();
 function broadcast(event: string, data: unknown): void {
   const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -89,6 +103,15 @@ engine.on("event", (e: RailEvent) => {
     ledger.add(e.type, `${verb[e.type] ?? e.type}: ${e.reason}`, { railId: e.railId, at: e.at, data: { price: e.sample?.price ?? null, source: e.sample?.source ?? null } });
   }
   broadcast("rail", { railId: e.railId, type: e.type });
+  if (e.type === "rail_paused" || e.type === "rail_awaiting_restore") {
+    const symbol = rails.find((r) => r.id === e.railId)?.symbol ?? e.railId;
+    void alerter.handle(e, symbol).then((sent) => {
+      for (const a of sent) {
+        const what = a.kind === "pulled" ? "was pulled" : "is ready to restore";
+        ledger.add("notice", a.ok ? `Told the seller by ${a.channel}: ${symbol} ${what}` : `Couldn't send the ${a.channel} alert: ${a.detail}`, { railId: e.railId, data: { alert: a } });
+      }
+    });
+  }
 });
 ledger.on("entry", (entry) => broadcast("ledger", entry));
 cmc.onCall((call) => broadcast("cmc", call));
@@ -179,6 +202,38 @@ app.post("/rails/:id/pause", (req, res) => {
     res.status(404).json({ error: (err as Error).message });
   }
 });
+
+function restoreFor(token: string): { page: RestorePageOptions; railId?: string; httpStatus: number } {
+  const base = { merchantName: MERCHANT.name, symbol: "", status: "", reason: "", price: null, checks: [], canRestore: false };
+  const v = verifyRestoreToken(SECRET, token);
+  if ("error" in v) return { page: { ...base, error: v.error }, httpStatus: 403 };
+  const rail = rails.find((r) => r.id === v.railId);
+  const st = rail ? engine.state(rail.id) : undefined;
+  if (!rail || !st) return { page: { ...base, error: "This coin is no longer one of your rails." }, httpStatus: 404 };
+  return {
+    railId: rail.id,
+    httpStatus: 200,
+    page: { ...base, symbol: rail.symbol, status: st.status, reason: st.reason, price: st.sample?.price ?? null, checks: st.assessment?.checks ?? [], canRestore: st.status === "awaiting-restore" },
+  };
+}
+
+app.get("/restore/:token", (req, res) => {
+  const r = restoreFor(req.params.token);
+  res.status(r.httpStatus).send(restorePage(r.page));
+});
+
+app.post("/restore/:token", (req, res) => {
+  const r = restoreFor(req.params.token);
+  if (!r.railId) return void res.status(r.httpStatus).send(restorePage(r.page));
+  try {
+    engine.restore(r.railId, "the seller (restore link)");
+    res.send(restorePage({ ...r.page, status: "active", checks: [], canRestore: false, done: true }));
+  } catch (err) {
+    res.status(409).send(restorePage({ ...r.page, canRestore: false, error: (err as Error).message }));
+  }
+});
+
+app.get("/alerts", (_req, res) => res.json({ channels: alerter.channels, publicUrl: PUBLIC_URL, sent: alerter.sent }));
 
 app.get("/scenarios", (_req, res) => {
   res.json(SCENARIOS.map((s) => ({ ...s, recorded: existsSync(path.resolve("fixtures/cmc")) })));
