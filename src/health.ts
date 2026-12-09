@@ -300,6 +300,19 @@ export class HealthEngine extends EventEmitter {
     return st;
   }
 
+  /**
+   * Carry a rail's status across a restart. A coin that was pulled stays pulled: it needs fresh healthy
+   * samples and a person's restore again, so restarting the server can never quietly put it back on sale.
+   */
+  resume(railId: string, saved: { status: RailStatus; reason: string; since: string }): void {
+    const st = this.mustGet(railId);
+    if (saved.status !== "paused" && saved.status !== "awaiting-restore") return;
+    st.status = "paused";
+    st.since = saved.since;
+    st.okStreak = 0;
+    st.reason = `pulled before restart (${saved.reason}); needs healthy CMC data and your restore`;
+  }
+
   restore(railId: string, by: string): RailState {
     const st = this.mustGet(railId);
     if (st.status !== "awaiting-restore") throw new Error(`${railId} is ${st.status}; only a rail waiting for restore can be restored`);

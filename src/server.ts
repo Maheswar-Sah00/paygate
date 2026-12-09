@@ -12,6 +12,7 @@ import { DEMO_RAILS, NETWORK_NAMES, verifyRail, type VerifiedRail } from "./rail
 import { SCENARIOS } from "./scenarios.js";
 import { loadScenario } from "./history.js";
 import { scoreCmcOffer, type OfferReport } from "./cmcOffer.js";
+import { persistRailStatus } from "./railStore.js";
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 4020);
@@ -64,6 +65,8 @@ const retryTimer = setInterval(async () => {
 }, 60_000);
 
 const engine = new HealthEngine(rails, DEFAULT_POLICY);
+const { restored: keptPulled } = persistRailStatus(engine, path.resolve("data/rail-status.json"));
+for (const id of keptPulled) ledger.add("notice", `${id} was pulled before the restart and stays pulled until you restore it`, { railId: id });
 const checkout = createCheckout({ rails, engine, ledger, payTo, products: PRODUCTS });
 const monitor = new Monitor(cmc, engine, rails, ledger, POLL_SECONDS);
 

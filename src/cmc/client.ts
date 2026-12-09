@@ -72,6 +72,9 @@ export class CmcClient {
   private readonly fetchImpl: typeof fetch;
   private readonly listeners: Array<(call: CmcCall) => void> = [];
   readonly recent: CmcCall[] = [];
+  /** After a keyless 1022 the client waits this long before calling CMC again, instead of hammering the limit. */
+  private keylessCoolUntil = 0;
+  static readonly KEYLESS_COOLDOWN_MS = 90_000;
 
   constructor(opts: CmcClientOptions = {}) {
     this.apiKey = opts.apiKey || undefined;
@@ -80,6 +83,11 @@ export class CmcClient {
     this.evidenceFile = opts.evidenceFile;
     this.fetchImpl = opts.fetchImpl ?? fetch;
     if (opts.onCall) this.listeners.push(opts.onCall);
+  }
+
+  /** Seconds until keyless calls resume after a 1022, or 0. */
+  get coolingSeconds(): number {
+    return Math.max(0, Math.ceil((this.keylessCoolUntil - Date.now()) / 1000));
   }
 
   get access(): "keyed" | "keyless" {
@@ -114,6 +122,10 @@ export class CmcClient {
     if (!keyed && !KEYLESS_PATHS.has(endpoint)) {
       throw new Error(`${endpoint} needs a CoinMarketCap API key (set CMC_API_KEY); it is not on the keyless list.`);
     }
+    if (!keyed && Date.now() < this.keylessCoolUntil) {
+      const wait = Math.ceil((this.keylessCoolUntil - Date.now()) / 1000);
+      throw new Error(`CMC keyless limit reached (error 1022); waiting ${wait}s before the next call. Set CMC_API_KEY to avoid this.`);
+    }
     const base = keyed ? KEYED_BASE : KEYLESS_BASE;
     const url = `${base}${endpoint}?${new URLSearchParams(params)}`;
     const headers: Record<string, string> = { Accept: "application/json" };
@@ -128,6 +140,7 @@ export class CmcClient {
       const call = this.record(endpoint, params, keyed ? "keyed" : "keyless", http.status, status, Date.now() - started);
 
       if (String(status.error_code) === "1022") {
+        this.keylessCoolUntil = Date.now() + CmcClient.KEYLESS_COOLDOWN_MS;
         throw new CmcError("CMC keyless limit reached (error 1022). Set CMC_API_KEY, or run with CMC_MODE=replay to use recorded responses.", call);
       }
       if (http.status === 429 && attempt < 4) {
