@@ -30,7 +30,7 @@ const pg = await createPayGate({
   cmcApiKey: env.CMC_API_KEY,
   cmcMode: MODE,
   pollSeconds: POLL_SECONDS,
-  publicUrl: env.PUBLIC_URL || `http://localhost:${PORT}`,
+  publicUrl: env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`,
   secret: env.PAYGATE_SECRET,
   adminToken: env.PAYGATE_ADMIN_TOKEN || undefined,
   alerts: {
@@ -48,7 +48,7 @@ app.set("trust proxy", true);
  * Read-only endpoints may be read from other sites: anyone for the agent preflight and health check,
  * and the listed origins (the GitHub Pages showcase) for live state. Nothing that changes the checkout.
  */
-const CORS_ORIGINS = (env.PAYGATE_CORS_ORIGINS ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
+const CORS_ORIGINS = (env.PAYGATE_CORS_ORIGINS || "https://maheswar-sah00.github.io").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
 const PUBLIC_READS = new Set(["/.well-known/paygate.json", "/healthz"]);
 const SHOWCASE_READS = new Set(["/state", "/cmc-offer", "/receipts"]);
 app.use((req, res, next) => {

@@ -26,12 +26,7 @@ services:
       # Secrets: Render asks for these when the Blueprint is created. Never commit them.
       - key: CMC_API_KEY
         sync: false
-      - key: PUBLIC_URL
-        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: ALERT_EMAIL_TO
-        sync: false
-      # Allow the GitHub Pages showcase to read live status. Comma-separated origins.
-      - key: PAYGATE_CORS_ORIGINS
         sync: false

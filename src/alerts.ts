@@ -99,11 +99,11 @@ function esc(s: string): string {
 }
 
 function htmlOf(subject: string, lines: string[], cta: { href: string; label: string } | null): string {
-  return `<div style="font-family:Arial,sans-serif;max-width:520px;color:#1c2230">
+  return `<div style="font-family:Helvetica,Arial,sans-serif;max-width:520px;color:#0a0a0a">
 <h2 style="font-size:20px;margin:0 0 12px">${esc(subject)}</h2>
 ${lines.map((l) => `<p style="margin:0 0 8px;line-height:1.5">${esc(l)}</p>`).join("\n")}
-${cta ? `<p style="margin:20px 0"><a href="${esc(cta.href)}" style="background:#1c2230;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold">${esc(cta.label)}</a></p><p style="font-size:12px;color:#667">The link works once the coin is waiting for restore, for 24 hours.</p>` : ""}
-<p style="font-size:12px;color:#667;margin-top:24px">Sent by PayGate, using CoinMarketCap data.</p></div>`;
+${cta ? `<p style="margin:20px 0"><a href="${esc(cta.href)}" style="background:#0a0a0a;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:500">${esc(cta.label)}</a></p><p style="font-size:12px;color:#737373">The link works once the coin is waiting for restore, for 24 hours.</p>` : ""}
+<p style="font-size:12px;color:#737373;margin-top:24px">Sent by PayGate, using CoinMarketCap data.</p></div>`;
 }
 
 export class Alerter {
