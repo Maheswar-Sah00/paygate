@@ -23,8 +23,11 @@ Meet Priya. She sells hyperlocal weather forecasts to AI agents for $0.01 a call
 1. **Every minute PayGate asks CoinMarketCap about each coin she accepts:** price against its peg, 1-hour move, 24-hour volume, market cap, and how fresh the data is. Every 5 minutes it also reads CMC's on-chain data for the exact contract (`/v1/dex/token`): where the coin trades on-chain right now, its 24-hour on-chain range, and pool liquidity. A coin can look fine in the market quote while it breaks on-chain; PayGate pulls it on either.
 2. **One bad reading and the coin is pulled from the offer.** Agents asking for a forecast get a 402 that lists only healthy coins. A buyer that already signed a payment in the pulled coin is refused at verify and again at settle (x402 server hooks `onBeforeVerify` / `onBeforeSettle`), with a fresh offer to pay in a coin that is holding.
 3. **EURC is charged in dollars at CMC's live price**, so a euro coin earns Priya exactly $0.01, not €0.01.
-4. **A pulled coin never comes back on its own.** After 3 healthy readings in a row it waits for Priya to press Restore.
-5. **No data means no sale in that coin.** If CMC can't be reached or the data goes stale, the coin pauses (fails closed).
+4. **A pulled coin never comes back on its own.** After 3 healthy readings in a row it waits for Priya to press Restore. That holds across restarts too: a coin pulled before the server restarts stays pulled.
+5. **Priya hears about it at once.** She gets an email (through Resend) or a Slack/Discord message when a coin is pulled, saying why. When the coin is healthy again, a second message carries a one-tap **Restore** link. The link is signed, works for that coin only, and expires after 24 hours.
+6. **When the whole market is falling, the limits tighten.** PayGate reads CMC's global metrics every 15 minutes (total market cap change, stablecoin supply) and, with a key, the CMC Fear & Greed index. In a crash or extreme fear, a coin is pulled at 0.3% off its peg instead of 0.5%. Stablecoins break in market-wide stress (USDC in March 2023, UST in May 2022), so that is when the checkout should be strictest.
+7. **Every payment gets a signed receipt** with the CMC evidence it was accepted on: price, CMC response timestamp, on-chain reading and every check. Priya can export receipts as CSV for her books, and anyone holding a receipt can verify it at `/receipts/verify`.
+8. **No data means no sale in that coin.** If CMC can't be reached or the data goes stale, the coin pauses (fails closed).
 
 The model of who a coin is comes from CMC too: every rail's contract must be confirmed by CoinMarketCap as the coin it claims to be, on the chain it claims, before PayGate will offer it.
 
@@ -54,7 +57,51 @@ What to try on the dashboard, in order:
 | 6 | Scroll to **CoinMarketCap's own checkout** | CMC's own x402 offer (7 coin and chain options) scored by PayGate, live |
 | 7 | Open **Evidence** | Every CMC API call behind the decisions: endpoint, parameters, HTTP status, CMC timestamp, credits |
 
-Tests: `npm test` (19 tests, including an end-to-end x402 payment with the real x402 client against a fake facilitator, refused when the coin is pulled).
+Tests: `npm test` (34 tests, including an end-to-end x402 payment with the real x402 client against a fake facilitator, refused when the coin is pulled).
+
+## Add PayGate to your own x402 API
+
+PayGate is a drop-in for any Express seller. Three lines around your existing routes:
+
+```ts
+import { createPayGate, DEMO_RAILS } from "./src/index.js";
+
+const pg = await createPayGate({
+  merchant: { name: "My API" },
+  payTo: "0xYourAddress",
+  products: [{ method: "GET", path: "/api/thing", priceUsd: 0.01, description: "One thing" }],
+  rails: DEMO_RAILS,                 // or your own coins and chains
+  cmcApiKey: process.env.CMC_API_KEY,
+  alerts: { resendApiKey: process.env.RESEND_API_KEY, emailTo: "you@example.com" },
+});
+app.use(express.json(), pg.middleware, pg.router);
+app.get("/api/thing", handler);     // now paid, only in coins CMC says are holding
+pg.start();
+```
+
+The full example is `examples/minimal-seller.ts`. The router adds:
+
+| Route | For |
+|---|---|
+| `GET /.well-known/paygate.json` | Agents: which coins this seller takes right now and the CMC price behind each, before they sign anything |
+| `GET /state`, `GET /events` | The dashboard: full state, and a live event stream |
+| `POST /rails/:id/pause`, `POST /rails/:id/restore` | Pull a coin by hand; restore one that is waiting |
+| `GET /restore/:token` | The signed one-tap restore page linked from alerts |
+| `GET /receipts`, `GET /receipts.csv`, `GET /receipts/:id`, `POST /receipts/verify` | Signed receipts with CMC evidence |
+| `POST /market/drill` | Stress drill: apply the tightened limits as if CMC showed a crash (labelled as a drill in the ledger) |
+| `GET /cmc-offer` | CMC's own x402 offer, scored |
+| `GET /healthz`, `GET /metrics` | Uptime checks and Prometheus metrics (coins accepting, prices, payments settled and refused, market stress) |
+
+### Deploy
+
+`Dockerfile` and `fly.toml` are included. Fly.io runs one always-on machine, so the live stream and the CMC polling never sleep, with a volume for the ledger, receipts and rail status:
+
+```bash
+fly launch --no-deploy --copy-config --name <your-app>
+fly volumes create paygate_data --size 1
+fly secrets set CMC_API_KEY=... PUBLIC_URL=https://<your-app>.fly.dev
+fly deploy
+```
 
 ### Optional: real payments on Base Sepolia
 
@@ -87,6 +134,8 @@ Without CMC, PayGate would know a coin's name but not whether the contract is ge
 | `GET /v1/cryptocurrency/map?symbol=` | Fallback identity check when the address lookup fails; find coins for replays | `src/cmc/api.ts` `identifyBySymbol`, `mapSymbol` |
 | `GET /v5/cryptocurrency/ohlcv/historical` | Real depeg history for the replays and the backtest | `src/cmc/api.ts` `ohlcvHistory`, `scripts/backtest.ts` |
 | `GET /x402/v3/cryptocurrency/quotes/latest` | CMC's own x402 offer (402 challenge only) | `src/cmcOffer.ts` |
+| `GET /v1/global-metrics/quotes/latest` | Whole-market stress: total market cap 24h change and stablecoin supply, every 15 minutes | `src/marketStress.ts`, `src/monitor.ts` |
+| `GET /v3/fear-and-greed/latest` | CMC Fear & Greed; extreme fear tightens every coin's limits (with a key) | `src/marketStress.ts` |
 
 Keyless (`https://pro-api.coinmarketcap.com/public-api`) and keyed (`X-CMC_PRO_API_KEY`) access share one client: `src/cmc/client.ts`.
 
@@ -110,8 +159,9 @@ The backtest needs CMC price history (`/v5/cryptocurrency/ohlcv/historical`), wh
 
 1. **Address lookup fails for coins CMC lists.** `/v2/cryptocurrency/info?address=` returns 400 for EURC on Base (`0x60a3…db42`) and for USDC and USDT on BNB Chain, even though those exact contracts appear in the coins' own `contract_address` lists. USDC on Base works. We fall back to `/v1/cryptocurrency/map?symbol=` and require the contract in CMC's list.
 2. **x402 docs vs live offer.** The docs describe payment on Base only; the live 402 also offers BNB Chain (United Stables, USDC, USD1, USDT). The pay-to address in the live offer (`0x3C5f…3eeA`) differs from the one in the docs.
-3. **Keyless limits arrive early.** Error 1022 appeared after a handful of calls during development; the client stops retrying on 1022 and falls back to recorded responses.
-4. **History needs a paid plan.** Replaying real depegs needs `/v5/cryptocurrency/ohlcv/historical`, which isn't on the free plan.
+3. **Keyless limits arrive early.** Error 1022 appeared after a handful of calls during development. The client now waits 90 seconds after a 1022 instead of retrying, and falls back to recorded responses for identity checks.
+4. **`stablecoin_24h_percentage_change` in global metrics is a volume change, not a supply change.** It read -32% on a calm day. PayGate compares `stablecoin_market_cap` with its own reading from 24 hours earlier instead.
+5. **History needs a paid plan.** Replaying real depegs needs `/v5/cryptocurrency/ohlcv/historical`, which isn't on the free plan.
 
 ## Project layout
 
@@ -121,9 +171,15 @@ src/cmc/api.ts      quotes, identity, map, OHLCV history
 src/rails.ts        payment rails and CMC identity checks
 src/health.ts       the rules: when a coin is accepted, watched, pulled, restored
 src/checkout.ts     x402 middleware: offers only healthy rails, refuses pulled ones at verify and settle
-src/monitor.ts      polls CMC, runs replays
+src/monitor.ts      polls CMC (quotes, on-chain, global metrics), runs replays
+src/marketStress.ts market-wide stress from CMC global metrics and Fear & Greed
+src/alerts.ts       seller alerts (Resend email, Slack/Discord webhook) and signed restore links
+src/receipts.ts     signed payment receipts with CMC evidence
+src/railStore.ts    keeps pulled coins pulled across restarts
 src/cmcOffer.ts     scores CMC's own x402 offer
-src/server.ts       Priya's forecast API, dashboard, live events
+src/paygate.ts      createPayGate(): everything above as middleware and a router
+src/server.ts       Priya's forecast API (the demo seller)
+examples/           the smallest seller using PayGate
 public/index.html   dashboard
 demo/agent.ts       a stock x402 buying agent
 scripts/            backtest, offer scoring, recording, wallets
