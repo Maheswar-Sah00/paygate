@@ -35,6 +35,8 @@ export interface PayGateOptions {
   secret?: string;
   alerts?: { resendApiKey?: string; emailTo?: string; emailFrom?: string; webhookUrl?: string };
   facilitatorUrl?: string;
+  /** If set, pulling, restoring and drills need this bearer token. */
+  adminToken?: string;
   log?: (msg: string) => void;
 }
 
@@ -203,6 +205,22 @@ export async function createPayGate(opts: PayGateOptions): Promise<PayGate> {
       clients.delete(res);
     });
   });
+
+  /**
+   * With adminToken set, actions that change the checkout need `Authorization: Bearer <token>`.
+   * Restore links in alerts carry their own signature and don't need it. The public judge demo leaves it unset.
+   */
+  const requireAdmin: RequestHandler = (req, res, next) => {
+    if (!opts.adminToken) return next();
+    const got = req.header("authorization")?.replace(/^Bearer\s+/i, "");
+    if (got === opts.adminToken) return next();
+    res.status(401).json({ error: "This PayGate needs the seller's admin token for that (Authorization: Bearer ...)." });
+  };
+  router.post("/rails/:id/restore", requireAdmin);
+  router.post("/rails/:id/pause", requireAdmin);
+  router.post("/market/drill", requireAdmin);
+  router.post("/drills/:railId", requireAdmin);
+  router.delete("/drills/:railId", requireAdmin);
 
   router.post("/rails/:id/restore", (req, res) => {
     try {

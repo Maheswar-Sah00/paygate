@@ -32,6 +32,7 @@ const pg = await createPayGate({
   pollSeconds: POLL_SECONDS,
   publicUrl: env.PUBLIC_URL || `http://localhost:${PORT}`,
   secret: env.PAYGATE_SECRET,
+  adminToken: env.PAYGATE_ADMIN_TOKEN || undefined,
   alerts: {
     resendApiKey: env.RESEND_API_KEY || undefined,
     emailTo: env.ALERT_EMAIL_TO || undefined,

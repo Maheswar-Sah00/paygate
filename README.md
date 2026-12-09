@@ -57,7 +57,7 @@ What to try on the dashboard, in order:
 | 6 | Scroll to **CoinMarketCap's own checkout** | CMC's own x402 offer (7 coin and chain options) scored by PayGate, live |
 | 7 | Open **Evidence** | Every CMC API call behind the decisions: endpoint, parameters, HTTP status, CMC timestamp, credits |
 
-Tests: `npm test` (34 tests, including an end-to-end x402 payment with the real x402 client against a fake facilitator, refused when the coin is pulled).
+Tests: `npm test` (36 tests, including an end-to-end x402 payment with the real x402 client against a fake facilitator, refused when the coin is pulled).
 
 ## Add PayGate to your own x402 API
 
@@ -91,6 +91,23 @@ The full example is `examples/minimal-seller.ts`. The router adds:
 | `POST /market/drill` | Stress drill: apply the tightened limits as if CMC showed a crash (labelled as a drill in the ledger) |
 | `GET /cmc-offer` | CMC's own x402 offer, scored |
 | `GET /healthz`, `GET /metrics` | Uptime checks and Prometheus metrics (coins accepting, prices, payments settled and refused, market stress) |
+
+Set `adminToken` (or `PAYGATE_ADMIN_TOKEN`) and pulling, restoring and drills need `Authorization: Bearer <token>`. Restore links in alerts carry their own signature.
+
+### For AI agents: MCP tools
+
+`npm run mcp` starts an MCP server (stdio) over a running PayGate (`PAYGATE_URL`, default `http://localhost:4020`). Add it to Claude Code with `claude mcp add paygate -- npx tsx src/mcp.ts`.
+
+| Tool | Does |
+|---|---|
+| `paygate_preflight` | For a buying agent: which coins a PayGate seller takes right now, CMC's price behind each, and what it refuses and why |
+| `paygate_status` | Every coin's status, reason, CMC price and checks; market stress; payment totals |
+| `paygate_pull_coin` | Take a coin off sale now, with a reason |
+| `paygate_evidence` | The CoinMarketCap calls behind the decisions |
+| `paygate_receipts` | Signed receipts with CMC evidence |
+| `paygate_score_cmc_offer` | Score CoinMarketCap's own x402 offer |
+
+There is no restore tool, on purpose. An agent can take a coin off sale, but only a person can put one back.
 
 ### Deploy
 

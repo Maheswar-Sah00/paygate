@@ -13,8 +13,10 @@ import { z } from "zod";
 
 const BASE = (process.env.PAYGATE_URL ?? "http://localhost:4020").replace(/\/$/, "");
 
-async function call(pathname: string, init?: RequestInit): Promise<unknown> {
-  const res = await fetch(`${BASE}${pathname}`, init);
+async function call(pathname: string, init: RequestInit = {}): Promise<unknown> {
+  const headers = new Headers(init.headers);
+  if (process.env.PAYGATE_ADMIN_TOKEN) headers.set("Authorization", `Bearer ${process.env.PAYGATE_ADMIN_TOKEN}`);
+  const res = await fetch(`${BASE}${pathname}`, { ...init, headers });
   const text = await res.text();
   let body: unknown = text;
   try {
