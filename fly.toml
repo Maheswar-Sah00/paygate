@@ -1,0 +1,36 @@
+# Fly.io deploy (YC W20). One always-on machine so the live dashboard stream and CMC polling never sleep.
+#   fly launch --no-deploy --copy-config --name <your-app>
+#   fly volumes create paygate_data --size 1
+#   fly secrets set CMC_API_KEY=... PUBLIC_URL=https://<your-app>.fly.dev [RESEND_API_KEY=... ALERT_EMAIL_TO=...]
+#   fly deploy
+app = "paygate"
+primary_region = "sin"
+
+[build]
+
+[env]
+  PORT = "4020"
+  CMC_MODE = "live"
+  PAYGATE_POLL_SECONDS = "60"
+
+[http_service]
+  internal_port = 4020
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/healthz"
+
+[mounts]
+  source = "paygate_data"
+  destination = "/app/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

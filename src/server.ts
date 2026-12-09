@@ -265,6 +265,54 @@ app.post("/market/drill", (req, res) => {
   res.json({ ok: true, drill: marketDrill, policy: engine.policy });
 });
 
+/** For agents: which coins this seller takes right now, and the CMC reading behind each, before they sign anything. */
+app.get("/.well-known/paygate.json", (_req, res) => {
+  res.json({
+    seller: MERCHANT.name,
+    payTo,
+    resources: PRODUCTS.map((p) => ({ method: p.method, path: p.path, priceUsd: p.priceUsd, description: p.description })),
+    accepting: rails.filter((r) => r.verified && engine.isAccepting(r.id)).map((r) => {
+      const st = engine.state(r.id)!;
+      return { symbol: r.symbol, network: r.network, asset: r.asset, status: st.status, cmcPrice: st.sample?.price ?? null, checkedAt: st.sample?.at ?? null };
+    }),
+    refusing: rails.filter((r) => !r.verified || !engine.isAccepting(r.id)).map((r) => ({ symbol: r.symbol, network: r.network, asset: r.asset, reason: engine.state(r.id)?.reason ?? r.verifyReason })),
+    limitsTightened: engine.tightened,
+    dataSource: "CoinMarketCap",
+  });
+});
+
+app.get("/healthz", (_req, res) => {
+  const accepting = rails.filter((r) => engine.isAccepting(r.id)).length;
+  res.status(200).json({ ok: true, accepting, rails: rails.length, cmcAccess: MODE === "replay" ? "replay" : cmc.access, lastPollAt: monitor.lastPollAt, lastError: monitor.lastError });
+});
+
+/** Prometheus metrics, so a seller can graph and page on PayGate like any other service. */
+app.get("/metrics", (_req, res) => {
+  const t = ledger.totals();
+  const lines: string[] = [
+    "# HELP paygate_rail_accepting 1 if the coin is in the checkout offer now.",
+    "# TYPE paygate_rail_accepting gauge",
+    ...rails.map((r) => `paygate_rail_accepting{rail="${r.id}",symbol="${r.symbol}"} ${engine.isAccepting(r.id) ? 1 : 0}`),
+    "# HELP paygate_rail_price_usd Latest CoinMarketCap price for the coin.",
+    "# TYPE paygate_rail_price_usd gauge",
+    ...rails.flatMap((r) => {
+      const p = engine.state(r.id)?.sample?.price;
+      return p == null ? [] : [`paygate_rail_price_usd{rail="${r.id}",symbol="${r.symbol}"} ${p}`];
+    }),
+    "# TYPE paygate_payments_settled_total counter",
+    `paygate_payments_settled_total ${t.settled}`,
+    "# TYPE paygate_payments_refused_total counter",
+    `paygate_payments_refused_total ${t.refused}`,
+    "# TYPE paygate_settled_usd_total counter",
+    `paygate_settled_usd_total ${t.settledUsd}`,
+    "# TYPE paygate_market_stressed gauge",
+    `paygate_market_stressed ${engine.tightened ? 1 : 0}`,
+    "# TYPE paygate_cmc_calls_recent gauge",
+    `paygate_cmc_calls_recent ${cmc.recent.length}`,
+  ];
+  res.type("text/plain; version=0.0.4").send(lines.join("\n") + "\n");
+});
+
 app.get("/alerts", (_req, res) => res.json({ channels: alerter.channels, publicUrl: PUBLIC_URL, sent: alerter.sent }));
 
 app.get("/scenarios", (_req, res) => {
