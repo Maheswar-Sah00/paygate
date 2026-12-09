@@ -9,7 +9,7 @@ Target 1:50 to 2:15. Screen recording of the real dashboard at 1440x900, with ea
 | 0:00 | Cold open on Priya's dashboard, both lamps green, payments landing in the feed one after another | "Priya sells weather to AI agents. $0.01 a call." | Music in, soft tick per payment |
 | 0:08 | Zoom onto a payment row, Base Sepolia transaction link | "Paid in USDC over x402." | Click |
 | 0:14 | Zoom onto the USDC card: peg, 1h move, volume, "CMC data is fresh" | "CoinMarketCap checks every coin she takes, every minute." | |
-| 0:24 | Press **Replay USDC, March 2023**; the drill bar runs, the sparkline drops below the peg line | "March 2023. USDC slips under a dollar." | Rising tension sting |
+| 0:24 | Press **Replay USD1, 28 Nov**; the drill bar runs, the sparkline drops below the peg line | "28 November. USD1 falls to $0.967. Real CMC data." | Rising tension sting |
 | 0:38 | Lamp goes red, headline: "USDC pulled. Agents are paying in EURC." | "Pulled from checkout. Instantly." | Hard stop sound |
 | 0:44 | Agent terminal: 402 lists EURC only; the agent pays in EURC; payment lands in the feed | "Agents keep buying. In a coin that's holding." | Confirmation chime |
 | 0:58 | Zoom on "Agents pay 0.0092 EURC per forecast" | "Euro coin, priced live by CMC. Priya still earns $0.01." | |

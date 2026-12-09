@@ -1,5 +1,5 @@
 import { CmcClient } from "./cmc/client.js";
-import { mapSymbol, ohlcvHistory, type HistoryPoint, type MapEntry } from "./cmc/api.js";
+import { mapSymbol, ohlcvHistory, quotesHistory, type HistoryPoint, type MapEntry } from "./cmc/api.js";
 import type { Scenario } from "./scenarios.js";
 
 export interface ScenarioData {
@@ -20,14 +20,16 @@ export function pickCoin(entries: MapEntry[], nameHint: string): MapEntry | null
 
 /**
  * Load a scenario's real CMC history: recorded responses first (so anyone can replay without a key),
- * then the live API (needs a Startup-tier key for /v5/cryptocurrency/ohlcv/historical).
+ * then the live API (quotes history on any key; OHLCV needs a Startup-tier key).
  */
 export async function loadScenario(scenario: Scenario, clients: { replay: CmcClient; live?: CmcClient }): Promise<ScenarioData> {
   const attempt = async (cmc: CmcClient, source: ScenarioData["source"]): Promise<ScenarioData> => {
     const { entries } = await mapSymbol(cmc, scenario.symbol);
     const coin = pickCoin(entries, scenario.nameHint);
     if (!coin) throw new Error(`CMC has no coin for ${scenario.symbol} (${scenario.nameHint})`);
-    const { points } = await ohlcvHistory(cmc, coin.slug, { interval: scenario.interval, timeStart: scenario.timeStart, timeEnd: scenario.timeEnd });
+    const window = { interval: scenario.interval, timeStart: scenario.timeStart, timeEnd: scenario.timeEnd };
+    // Quotes history works on the free Basic key; OHLCV (open/high/low/close times) needs a paid plan.
+    const { points } = scenario.history === "quotes" ? await quotesHistory(cmc, coin.id, window) : await ohlcvHistory(cmc, coin.slug, window);
     return { scenario, coin, points, source };
   };
   try {

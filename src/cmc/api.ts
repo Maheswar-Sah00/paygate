@@ -193,6 +193,31 @@ export async function ohlcvHistory(
   return { points: candlesToPoints(res.data ?? []), call: res.call };
 }
 
+/**
+ * Price history from /v2/cryptocurrency/quotes/historical. The free Basic key serves this one
+ * (daily for a year, hourly for a month), where OHLCV needs a paid plan. Volume is CMC's 24h volume.
+ */
+export async function quotesHistory(
+  cmc: CmcClient,
+  id: number,
+  opts: { interval: "1h" | "4h" | "1d"; timeStart: string; timeEnd: string },
+): Promise<{ points: HistoryPoint[]; call: CmcCall }> {
+  type Q = { timestamp: string; quote: { USD: { price: number | null; volume_24h: number | null; market_cap: number | null } } };
+  const res = await cmc.get<{ quotes?: Q[] } | Record<string, { quotes?: Q[] }>>("/v2/cryptocurrency/quotes/historical", {
+    id: String(id),
+    interval: { "1h": "hourly", "4h": "4h", "1d": "daily" }[opts.interval],
+    time_start: opts.timeStart,
+    time_end: opts.timeEnd,
+    count: "1000",
+  });
+  const d = res.data as Record<string, unknown> | null;
+  const quotes = ((d && "quotes" in d ? d.quotes : (d?.[String(id)] as { quotes?: Q[] } | undefined)?.quotes) ?? []) as Q[];
+  const points = quotes
+    .filter((q) => typeof q.quote?.USD?.price === "number")
+    .map((q) => ({ at: q.timestamp, price: q.quote.USD.price as number, volume: q.quote.USD.volume_24h ?? null, marketCap: q.quote.USD.market_cap ?? null }));
+  return { points, call: res.call };
+}
+
 export function candlesToPoints(candles: Array<Array<number | string | null>>): HistoryPoint[] {
   const points: HistoryPoint[] = [];
   for (const c of candles) {

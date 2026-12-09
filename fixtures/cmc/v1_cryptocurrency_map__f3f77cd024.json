@@ -1,0 +1,73 @@
+{
+ "request": {
+  "endpoint": "/v1/cryptocurrency/map",
+  "params": {
+   "symbol": "USD1",
+   "listing_status": "active,inactive,untracked"
+  },
+  "recordedAt": "2026-12-09T15:59:56.406Z",
+  "access": "keyed"
+ },
+ "response": {
+  "httpStatus": 200,
+  "status": {
+   "timestamp": "2026-12-09T15:59:56.280Z",
+   "error_code": 0,
+   "error_message": null,
+   "elapsed": 2,
+   "credit_count": 0,
+   "notice": null
+  },
+  "data": [
+   {
+    "id": 36148,
+    "name": "World Liberty Financial USD",
+    "symbol": "USD1",
+    "slug": "usd1",
+    "rank": 32,
+    "is_active": 1,
+    "first_historical_data": "2025-04-13T05:45:00.000Z",
+    "last_historical_data": "2026-12-09T15:55:00.000Z",
+    "platform": {
+     "id": 16,
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana",
+     "token_address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"
+    }
+   },
+   {
+    "id": 38688,
+    "name": "UNITED STATES DRIP #1",
+    "symbol": "USD1",
+    "slug": "united-states-drip-1",
+    "rank": 4036,
+    "is_active": 1,
+    "first_historical_data": "2025-10-14T12:25:00.000Z",
+    "last_historical_data": "2026-12-09T15:55:00.000Z",
+    "platform": {
+     "id": 16,
+     "name": "Solana",
+     "symbol": "SOL",
+     "slug": "solana",
+     "token_address": "Fu7SNdg5wSwXRYu2LP1F4Ym9qMy6kU2WPByLd7QkDAjo"
+    }
+   },
+   {
+    "id": 35969,
+    "name": "Currency One USD",
+    "symbol": "USD1",
+    "slug": "kinesis-usd-one",
+    "rank": null,
+    "is_active": 0,
+    "platform": {
+     "id": 1,
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "slug": "ethereum",
+     "token_address": "0xC824Bf014539F6bdE6b81ABAaca0D626C2AC5985"
+    }
+   }
+  ]
+ }
+}

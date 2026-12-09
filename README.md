@@ -53,7 +53,7 @@ What to try on the dashboard, in order:
 | 2 | Press **Pull by hand** on USDC | Headline changes to "USDC pulled. Agents are paying in EURC." |
 | 3 | `npm run agent` (needs a funded test wallet, see below) | Payments land in the feed with Base Sepolia transaction links, paid in EURC |
 | 4 | Wait for 3 healthy CMC readings (about 3 minutes), then press **Restore USDC** | USDC waits for you, then goes back on offer |
-| 5 | Press **Replay USDC, March 2023** (needs `CMC_API_KEY` or recorded history) | CMC's real March 2023 USDC prices replayed through the guard; USDC pulled as it breaks |
+| 5 | Press **Replay USD1, 28 Nov** on the USDC card (recorded, no key needed) | USD1's real hourly CMC prices from 28 November 2026 (low $0.9666) replayed through the USDC rail; the coin is pulled as it breaks |
 | 6 | Scroll to **CoinMarketCap's own checkout** | CMC's own x402 offer (7 coin and chain options) scored by PayGate, live |
 | 7 | Open **Evidence** | Every CMC API call behind the decisions: endpoint, parameters, HTTP status, CMC timestamp, credits |
 
@@ -183,7 +183,7 @@ The backtest needs CMC price history (`/v5/cryptocurrency/ohlcv/historical`), wh
 2. **x402 docs vs live offer.** The docs describe payment on Base only; the live 402 also offers BNB Chain (United Stables, USDC, USD1, USDT). The pay-to address in the live offer (`0x3C5f…3eeA`) differs from the one in the docs.
 3. **Keyless limits arrive early.** Error 1022 appeared after a handful of calls during development. The client now waits 90 seconds after a 1022 instead of retrying, and falls back to recorded responses for identity checks.
 4. **`stablecoin_24h_percentage_change` in global metrics is a volume change, not a supply change.** It read -32% on a calm day. PayGate compares `stablecoin_market_cap` with its own reading from 24 hours earlier instead.
-5. **History needs a paid plan.** Confirmed with a free Basic key: `/v1`, `/v2` and `/v5/cryptocurrency/ohlcv/historical` all return error 1006, "Your API Key subscription plan doesn't support this endpoint". Replaying real depegs needs `/v5/cryptocurrency/ohlcv/historical`, which isn't on the free plan.
+5. **OHLCV history needs a paid plan, quotes history does not.** With a free Basic key, `/v1`, `/v2` and `/v5/cryptocurrency/ohlcv/historical` all return error 1006, "Your API Key subscription plan doesn't support this endpoint". `/v2/cryptocurrency/quotes/historical` works on the free key (hourly for the last month, daily for a year), so PayGate's drill replays USD1's real fall on 28 November 2026 from it. Older events (USDC in March 2023, UST in 2022) and the full backtest still need OHLCV on a paid plan. The 1006 message could say which history endpoints the plan does include.
 
 ## Project layout
 

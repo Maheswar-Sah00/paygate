@@ -1,6 +1,6 @@
 /**
  * Real stablecoin depegs, replayed from CoinMarketCap history. Dates are the public record of each
- * event; prices always come from CMC (/v5/cryptocurrency/ohlcv/historical), never from this file.
+ * event; prices always come from CMC (quotes or OHLCV history), never from this file.
  */
 export interface Scenario {
   id: string;
@@ -15,9 +15,12 @@ export interface Scenario {
   drillRail?: string;
   /** Healthy control windows measure false alarms instead of catches. */
   control?: boolean;
+  /** "quotes": /v2/cryptocurrency/quotes/historical (free key). Default: OHLCV (paid plan). */
+  history?: "quotes" | "ohlcv";
 }
 
 export const SCENARIOS: Scenario[] = [
+  { id: "usd1-nov28-2026", symbol: "USD1", nameHint: "World Liberty", title: "USD1 falls to $0.967, 28 November 2026", timeStart: "2026-11-27T18:00:00Z", timeEnd: "2026-11-29T06:00:00Z", interval: "1h", history: "quotes", drillRail: "usdc-base-sepolia" },
   { id: "usdc-svb-2023", symbol: "USDC", nameHint: "USDC", title: "USDC and the Silicon Valley Bank weekend, March 2023", timeStart: "2023-03-08", timeEnd: "2023-03-16", interval: "1d", drillRail: "usdc-base-sepolia" },
   { id: "dai-svb-2023", symbol: "DAI", nameHint: "Dai", title: "DAI follows USDC down, March 2023", timeStart: "2023-03-08", timeEnd: "2023-03-16", interval: "1d" },
   { id: "frax-svb-2023", symbol: "FRAX", nameHint: "Frax", title: "FRAX in the SVB weekend, March 2023", timeStart: "2023-03-08", timeEnd: "2023-03-16", interval: "1d" },

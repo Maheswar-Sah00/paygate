@@ -284,7 +284,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const WORD = { active: "Accepting", watch: "Watching", paused: "Pulled", "awaiting-restore": "Ready to restore" };
-const DRILLS = { "usdc-base-sepolia": { id: "usdc-svb-2023", label: "Replay March 2023" } };
+const DRILLS = { "usdc-base-sepolia": { id: "usd1-nov28-2026", label: "Replay USD1, 28 Nov" } };
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
 let state = null;
 const lastStatus = {};
@@ -337,7 +337,7 @@ function renderCoins() {
       drill ? `<button class="btn" data-stopdrill="${r.id}">Stop replay</button>` : "",
     ].join("");
     const bar = drill
-      ? `<div class="bar"><span>Replaying CMC history · ${new Date(drill.at).toUTCString().slice(5, 16)}</span><progress max="${drill.total}" value="${drill.index}"></progress></div>`
+      ? `<div class="bar"><span>Replaying CMC history · ${new Date(drill.at).toUTCString().slice(5, 22)} UTC</span><progress max="${drill.total}" value="${drill.index}"></progress></div>`
       : drillErrors[r.id] ? `<div class="bar" role="status">${esc(drillErrors[r.id])}</div>` : "";
     const changed = lastStatus[r.id] && lastStatus[r.id] !== r.status ? " changed" : "";
     lastStatus[r.id] = r.status;
