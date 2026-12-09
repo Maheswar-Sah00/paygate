@@ -72,6 +72,18 @@
       <div class="row"><a href="/" target="_blank" rel="noopener">Open Priya's dashboard</a></div>
     </div></li>
     <li><div>
+      <h2>Tighten for a crash</h2>
+      <p>PayGate reads CoinMarketCap's whole-market data every 15 minutes. In a crash or extreme fear, every coin's limits tighten. This drill applies the tighter limits now, so you can see them; it is labelled as a drill in Priya's feed.</p>
+      <div class="row"><button data-act="stress-on">Start stress drill</button><button class="quiet" data-act="stress-off">End drill</button></div>
+      <div class="out" id="out-stress"></div>
+    </div></li>
+    <li><div>
+      <h2>See what a buying agent sees first</h2>
+      <p>Agents can check which coins Priya takes before they sign anything. AI agents get the same through PayGate's MCP tools (<code>npm run mcp</code>).</p>
+      <div class="row"><button data-act="preflight">Read the agent preflight</button></div>
+      <div class="out" id="out-preflight"></div>
+    </div></li>
+    <li><div>
       <h2>Replay a real depeg</h2>
       <p>On the dashboard, <strong>Replay USDC, March 2023</strong> feeds CoinMarketCap's real prices from the Silicon Valley Bank weekend through the same rules. It needs CMC history, so it runs with a CMC API key or recorded history.</p>
     </div></li>
@@ -81,6 +93,8 @@
       <div class="row">
         <a href="/state" target="_blank" rel="noopener">Live state and recent CMC calls (JSON)</a>
         <a href="/cmc-offer" target="_blank" rel="noopener">CoinMarketCap's own x402 offer, scored (JSON)</a>
+        <a href="/receipts" target="_blank" rel="noopener">Signed payment receipts (JSON)</a>
+        <a href="/metrics" target="_blank" rel="noopener">Metrics</a>
       </div>
       <p class="note" style="margin-top:10px">Tests: <code>npm test</code> includes a full x402 payment with the real x402 client that is refused once its coin is pulled.</p>
     </div></li>
@@ -131,6 +145,20 @@ document.addEventListener("click", async (ev) => {
     if (b.dataset.act === "pull") {
       const r = await fetch("/rails/usdc-base-sepolia/pause", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: "a judge", reason: "pulled from the judge page" }) });
       $("#out-pull").textContent = r.ok ? "USDC pulled. It stays out until 3 healthy readings and a Restore." : `Couldn't pull USDC (HTTP ${r.status}).`;
+    }
+    if (b.dataset.act === "stress-on" || b.dataset.act === "stress-off") {
+      const on = b.dataset.act === "stress-on";
+      const r = await fetch("/market/drill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on }) });
+      const j = await r.json();
+      if (!r.ok) { $("#out-stress").textContent = j.error ?? `HTTP ${r.status}`; return; }
+      const p = j.policy;
+      $("#out-stress").innerHTML = `${on ? "Drill on." : "Drill off."} A dollar coin is now pulled at <strong>${(p.pegPauseBps / 100).toFixed(2)}%</strong> off $1 (normally 0.50%) and on a <strong>${p.stableMove1hPausePct}%</strong> one-hour move (normally 1%).`;
+    }
+    if (b.dataset.act === "preflight") {
+      const j = await fetch("/.well-known/paygate.json").then((r) => r.json());
+      const acc = j.accepting.map((a) => `<span class="coin">${esc(a.symbol)}</span>${a.cmcPrice != null ? `<span class="note">CMC $${Number(a.cmcPrice).toFixed(4)}</span> ` : ""}`).join("");
+      const ref = j.refusing.map((a) => `<br><span class="coin off">${esc(a.symbol)}</span><span class="note">${esc(a.reason)}</span>`).join("");
+      $("#out-preflight").innerHTML = `Accepting: ${acc || "none right now"}${ref}<br><span class="note">From <a href="/.well-known/paygate.json" target="_blank" rel="noopener">/.well-known/paygate.json</a></span>`;
     }
   } catch (e) {
     ev.target.closest("li").querySelector(".out").textContent = `Error: ${e.message}`;
