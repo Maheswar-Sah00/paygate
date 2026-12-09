@@ -3,274 +3,434 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PayGate for Priya's Pinpoint Weather</title>
+<title>PayGate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --paper: #e9eef3;
-    --panel: #f7f9fb;
-    --ink: #16213a;
-    --ink-soft: #55627a;
-    --steel: #9aa6b8;
-    --rule: #cfd7e1;
-    --go: #17924f;
-    --caution: #d79a00;
-    --stop: #c7362d;
-    --cmc: #3861fb;
-    --radius-board: 14px;
-    --radius-small: 6px;
+    --bg: #ffffff;
+    --subtle: #fafafa;
+    --raised: #f4f4f4;
+    --rule: #ebebeb;
+    --rule-2: #d9d9d9;
+    --faint: #a3a3a3;
+    --mute: #737373;
+    --ink-2: #404040;
+    --ink: #0a0a0a;
+    --stop: #d4231c;
+    --mono: "Geist Mono", ui-monospace, monospace;
+    --r: 10px;
   }
   * { box-sizing: border-box; }
-  html { font-family: "Archivo", system-ui, sans-serif; font-variation-settings: "wdth" 100; color: var(--ink); background: var(--paper); }
-  body { margin: 0; font-size: 16px; line-height: 1.45; font-feature-settings: "tnum" 1; }
-  button { font: inherit; cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--cmc); outline-offset: 2px; }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 28px 64px; }
+  html { font-family: "Geist", system-ui, sans-serif; color: var(--ink); background: var(--subtle); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font-size: 14px; line-height: 1.5; letter-spacing: -0.006em; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+  a { color: inherit; }
+  .num, .mono { font-family: var(--mono); font-feature-settings: "tnum" 1; letter-spacing: -0.02em; }
 
-  header.top { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 22px; border-bottom: 2px solid var(--ink); }
-  .brand { font-variation-settings: "wdth" 70; font-weight: 800; font-size: 15px; letter-spacing: .02em; color: var(--ink-soft); margin: 0 0 6px; }
-  .brand b { color: var(--ink); }
-  h1 { margin: 0; font-variation-settings: "wdth" 75; font-weight: 800; font-size: clamp(30px, 4.2vw, 48px); line-height: 1.02; max-width: 22ch; }
-  .lede { margin: 10px 0 0; color: var(--ink-soft); max-width: 62ch; }
-  .totals { display: flex; gap: 26px; text-align: right; }
-  .totals div { display: grid; }
-  .totals strong { font-variation-settings: "wdth" 80; font-size: 34px; font-weight: 800; line-height: 1; }
-  .totals span { font-size: 13px; color: var(--ink-soft); }
+  /* Shell */
+  .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  nav.side { position: sticky; top: 0; height: 100vh; padding: 20px 14px; border-right: 1px solid var(--rule); background: var(--subtle); display: flex; flex-direction: column; gap: 22px; }
+  .mark { display: flex; align-items: center; gap: 10px; padding: 4px 8px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; text-decoration: none; }
+  .mark i { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); position: relative; }
+  .mark i::after { content: ""; position: absolute; inset: 6px 5px; border: 1.5px solid #fff; border-radius: 2px; border-top-width: 3px; }
+  .side h6 { margin: 0 0 4px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--faint); }
+  .side a.item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; color: var(--ink-2); text-decoration: none; }
+  .side a.item:hover { background: #ededed; color: var(--ink); }
+  .side a.item b { font-weight: 500; font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  .side .foot { margin-top: auto; padding: 0 8px; font-size: 12px; color: var(--mute); }
+  .side .foot strong { display: block; color: var(--ink); font-weight: 500; }
 
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; margin-top: 26px; }
-  @media (max-width: 980px) { main { grid-template-columns: 1fr; } header.top { grid-template-columns: 1fr; } .totals { text-align: left; } }
+  main { padding: 28px 40px 80px; max-width: 1240px; width: 100%; min-width: 0; }
+  .page { background: var(--bg); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
 
-  .board { background: var(--ink); border-radius: var(--radius-board); padding: 10px; }
-  .board-head { display: flex; justify-content: space-between; align-items: center; color: #c9d3e2; padding: 6px 10px 12px; font-size: 13px; }
-  .board-head .cmcfresh { color: #fff; }
-  .board-head .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cmc); margin-right: 6px; vertical-align: 1px; }
+  /* Hero */
+  .hero { padding: 44px 36px 40px; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mute); margin-bottom: 14px; }
+  .live .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 0 rgba(10,10,10,.35); animation: pulse 2.4s infinite; }
+  .live.err .pulse { background: var(--stop); animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(10,10,10,0); } 100% { box-shadow: 0 0 0 0 rgba(10,10,10,0); } }
+  h1 { margin: 0; font-weight: 500; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.08; letter-spacing: -0.035em; max-width: 20ch; text-wrap: balance; }
+  h1 .dim { color: var(--faint); }
+  .offer { min-width: 340px; border: 1px solid var(--rule); border-radius: 14px; padding: 18px 18px 16px; background: linear-gradient(180deg, #fff, var(--subtle)); box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 8px 24px -12px rgba(0,0,0,.12); }
+  .offer .code { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 12px; color: var(--mute); }
+  .offer .code b { font-family: var(--mono); font-weight: 500; color: var(--ink); background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 7px; }
+  .offer > span { display: block; font-size: 12px; color: var(--mute); margin-bottom: 12px; }
+  .tokens { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tok { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 9px; font-size: 15px; border-radius: 12px; background: var(--bg); border: 1px solid var(--rule); font-weight: 500; transition: opacity .3s, border-color .3s; }
+  .tok i { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-style: normal; font-size: 12px; display: grid; place-items: center; font-weight: 600; }
+  .tok.off { color: var(--stop); border-color: #f2c4c1; background: #fff7f6; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .tok.off i { background: var(--stop); }
+  .offer small { display: block; margin-top: 12px; font-size: 12px; color: var(--mute); }
 
-  .track { background: var(--panel); border-radius: 10px; display: grid; grid-template-columns: 70px minmax(0, 1fr) 230px; gap: 0; margin-top: 10px; position: relative; overflow: hidden; }
-  .track:first-of-type { margin-top: 0; }
-  .signal { background: #1d2a44; display: grid; place-items: center; padding: 16px 0; position: relative; }
-  .lamp { width: 30px; height: 30px; border-radius: 50%; background: #2b3753; box-shadow: inset 0 0 0 3px #0f182b; transition: background .25s, box-shadow .25s; }
-  .lamp + .lamp { margin-top: 8px; }
-  .track[data-status="active"] .lamp.g { background: var(--go); box-shadow: 0 0 18px var(--go), inset 0 0 0 3px #0f182b; }
-  .track[data-status="watch"] .lamp.a { background: var(--caution); box-shadow: 0 0 18px var(--caution), inset 0 0 0 3px #0f182b; }
-  .track[data-status="paused"] .lamp.r { background: var(--stop); box-shadow: 0 0 22px var(--stop), inset 0 0 0 3px #0f182b; }
-  .track[data-status="awaiting-restore"] .lamp.a { background: var(--caution); animation: blink 1.1s steps(2, start) infinite; }
-  @keyframes blink { to { background: #2b3753; box-shadow: inset 0 0 0 3px #0f182b; } }
-  .track.changed .signal { animation: flash .9s ease-out; }
-  @keyframes flash { from { background: #fff3; } }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); }
+  .stat { padding: 20px 24px 22px 36px; border-right: 1px solid var(--rule); }
+  .stat:last-child { border-right: 0; }
+  .stat span { display: block; font-size: 12px; color: var(--mute); margin-bottom: 6px; }
+  .stat strong { font-weight: 400; font-size: 30px; letter-spacing: -0.045em; font-feature-settings: "tnum" 1; }
 
-  .body { padding: 16px 20px; min-width: 0; }
-  .rail-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .rail-title h2 { margin: 0; font-variation-settings: "wdth" 72; font-weight: 800; font-size: 28px; line-height: 1; }
-  .rail-title .chain { color: var(--ink-soft); font-size: 14px; }
-  .state-line { margin: 8px 0 12px; font-size: 15px; }
-  .state-line .word { font-weight: 700; }
-  .track[data-status="active"] .word { color: var(--go); }
-  .track[data-status="watch"] .word, .track[data-status="awaiting-restore"] .word { color: #a87700; }
-  .track[data-status="paused"] .word { color: var(--stop); }
-  .checks { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
-  .checks li { font-size: 13px; padding: 3px 8px; border-radius: var(--radius-small); background: #e6ebf1; color: var(--ink); }
-  .checks li[data-level="watch"] { background: #fbefcc; }
-  .checks li[data-level="pause"] { background: #f7d6d3; color: #7c1d17; font-weight: 600; }
-  .identity { margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
-  .identity .cmc { color: var(--cmc); font-weight: 600; }
+  /* Sections */
+  section { padding: 30px 36px; border-bottom: 1px solid var(--rule); scroll-margin-top: 16px; }
+  section:last-child { border-bottom: 0; }
+  .sh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; gap: 16px; }
+  h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+  .sh .aside { font-size: 12px; color: var(--mute); }
 
-  .gauge { padding: 16px 18px; border-left: 1px solid var(--rule); display: grid; align-content: start; gap: 6px; }
-  .price { font-variation-settings: "wdth" 80; font-size: 34px; font-weight: 800; line-height: 1; }
-  .price small { display: block; margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--ink-soft); font-variation-settings: "wdth" 100; }
-  .charge { font-size: 13px; color: var(--ink-soft); }
-  svg.spark { width: 100%; height: 54px; display: block; }
-  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-  .btn { border: 0; border-radius: var(--radius-small); padding: 7px 11px; font-size: 13px; font-weight: 600; background: #dde4ec; color: var(--ink); }
-  .btn:hover { background: #cfd8e3; }
-  .btn.restore { background: var(--go); color: #fff; font-size: 15px; padding: 10px 14px; }
-  .btn.restore:hover { background: #12783f; }
-  .btn.drill { background: transparent; box-shadow: inset 0 0 0 1.5px var(--steel); }
-  .drillbar { grid-column: 1 / -1; background: #fff4d6; color: #5b4200; font-size: 13px; padding: 7px 14px 7px 84px; display: flex; justify-content: space-between; gap: 10px; }
-  .drillbar progress { width: 160px; accent-color: var(--caution); }
+  /* Buttons */
+  .btn { font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 8px; padding: 7px 13px; border: 1px solid var(--rule-2); background: var(--bg); color: var(--ink); transition: background .15s, border-color .15s; white-space: nowrap; }
+  .btn:hover { background: var(--raised); }
+  .btn.solid { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.solid:hover { background: #262626; }
+  .btn:disabled { opacity: .45; cursor: wait; }
 
-  aside { display: grid; gap: 22px; align-content: start; }
-  .feed h3, section h3 { margin: 0 0 10px; font-variation-settings: "wdth" 75; font-size: 20px; font-weight: 800; }
-  .feed ol { list-style: none; padding: 0; margin: 0; max-height: 560px; overflow: auto; border-top: 1px solid var(--rule); }
-  .feed li { padding: 10px 2px; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 14px 1fr; gap: 10px; font-size: 14px; }
-  .feed li .k { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--steel); }
-  .feed li[data-type="payment_settled"] .k, .feed li[data-type="rail_active"] .k, .feed li[data-type="rail_restored"] .k, .feed li[data-type="rail_verified"] .k { background: var(--go); }
-  .feed li[data-type="payment_refused"] .k, .feed li[data-type="rail_paused"] .k, .feed li[data-type="rail_rejected"] .k { background: var(--stop); }
-  .feed li[data-type="rail_watch"] .k, .feed li[data-type="rail_awaiting_restore"] .k { background: var(--caution); }
-  .feed li time { display: block; font-size: 12px; color: var(--ink-soft); }
-  .feed li a { color: var(--cmc); }
-  .feed li.new { animation: land .6s ease-out; }
-  @keyframes land { from { background: #fff; } }
+  /* Status chip */
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 9px 3px 8px; border-radius: 99px; border: 1px solid var(--rule-2); color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.watch { color: var(--ink); }
+  .chip.watch::before { background: transparent; border: 1.5px solid var(--ink); width: 4px; height: 4px; }
+  .chip.paused { color: var(--stop); border-color: #f2c4c1; background: #fff7f6; }
+  .chip.awaiting-restore { color: var(--ink); border-style: dashed; }
 
-  section.wide { margin-top: 34px; }
-  .note { color: var(--ink-soft); font-size: 14px; margin: -4px 0 12px; max-width: 75ch; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--panel); border-radius: 10px; overflow: hidden; }
-  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
-  th { font-weight: 600; color: var(--ink-soft); font-size: 13px; background: #eef2f6; }
-  td.num { text-align: right; }
-  tr.best td { background: #e5f4ec; }
-  #offer td:last-child { white-space: nowrap; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
-  .pill.ok { background: #d4efdf; color: #0d5c31; }
-  .pill.watch { background: #fbefcc; color: #6d4d00; }
-  .pill.pause, .pill.unknown { background: #f7d6d3; color: #7c1d17; }
-  details { background: var(--panel); border-radius: 10px; padding: 12px 16px; }
-  details summary { cursor: pointer; font-weight: 700; }
-  .calls { font-size: 13px; margin-top: 10px; }
-  .calls td { padding: 6px 8px; }
-  .calls code { font-size: 12px; }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* Needs you */
+  .needs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
+  .needs li { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+  .needs li:last-child { border-bottom: 0; }
+  .needs .n { font-family: var(--mono); color: var(--faint); font-size: 12px; }
+  .needs .t { font-weight: 500; }
+  .needs .why { display: block; color: var(--mute); font-size: 13px; font-weight: 400; }
+  .clear { display: flex; align-items: center; gap: 10px; color: var(--mute); padding: 14px 16px; border: 1px dashed var(--rule-2); border-radius: var(--r); }
+
+  /* Coins */
+  .coins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .coin { border: 1px solid var(--rule); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 16px; transition: border-color .3s; }
+  .coin[data-status="paused"] { border-color: #f2c4c1; }
+  .coin.changed { animation: flash 1.4s ease-out; }
+  @keyframes flash { from { background: var(--raised); } to { background: var(--bg); } }
+  .coin-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .sym { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
+  .chain { font-size: 12px; color: var(--mute); }
+  .px { font-size: 40px; font-weight: 400; letter-spacing: -0.055em; line-height: 1; font-feature-settings: "tnum" 1; }
+  .px small { font-size: 13px; color: var(--faint); letter-spacing: -0.02em; margin-left: 6px; }
+  .spark { width: 100%; height: 64px; display: block; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); }
+  .checks li { display: flex; gap: 7px; align-items: baseline; min-width: 0; }
+  .checks li::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--rule-2); transform: translateY(-1px); }
+  .checks li[data-level="watch"]::before { background: var(--ink); }
+  .checks li[data-level="pause"] { color: var(--stop); }
+  .checks li[data-level="pause"]::before { background: var(--stop); }
+  .checks .v { font-family: var(--mono); color: var(--ink); margin-left: auto; white-space: nowrap; }
+  .checks li[data-level="pause"] .v { color: var(--stop); }
+  .coin-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  .coin-foot .charge { font-size: 12px; color: var(--mute); }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .bar { font-size: 12px; color: var(--mute); display: grid; gap: 6px; }
+  .bar progress { width: 100%; height: 3px; appearance: none; border: 0; background: var(--rule); border-radius: 2px; }
+  .bar progress::-webkit-progress-bar { background: var(--rule); border-radius: 2px; }
+  .bar progress::-webkit-progress-value { background: var(--ink); border-radius: 2px; }
+  .bar progress::-moz-progress-bar { background: var(--ink); }
+
+  /* Market */
+  .market { display: grid; grid-template-columns: repeat(4, 1fr) auto; border: 1px solid var(--rule); border-radius: var(--r); }
+  .market > div { padding: 16px 18px; border-right: 1px solid var(--rule); }
+  .market > div:last-child { border-right: 0; display: flex; align-items: center; }
+  .market span { display: block; font-size: 12px; color: var(--mute); margin-bottom: 4px; }
+  .market strong { font-weight: 400; font-size: 20px; letter-spacing: -0.035em; font-feature-settings: "tnum" 1; }
+
+  /* Two columns */
+  .split { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .split > section:first-child { border-right: 1px solid var(--rule); }
+
+  /* Feed */
+  .feed { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+  .feed li { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .feed li:last-child { border-bottom: 0; }
+  .feed time { font-family: var(--mono); font-size: 12px; color: var(--faint); padding-top: 1px; }
+  .feed li[data-type="rail_paused"] div, .feed li[data-type="payment_refused"] div { color: var(--stop); }
+  .feed li[data-type="payment_settled"] div { font-weight: 500; }
+  .feed li[data-type="notice"] div, .feed li[data-type="rail_verified"] div { color: var(--mute); }
+  .feed li.new { animation: slide .5s ease-out; }
+  @keyframes slide { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* Tables */
+  .tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--r); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 500; color: var(--mute); font-size: 12px; padding: 9px 14px; background: var(--subtle); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.num { font-family: var(--mono); font-size: 12.5px; }
+  td code { font-family: var(--mono); font-size: 12px; }
+  td small { color: var(--mute); }
+  tr.best td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
+  .empty { color: var(--mute); font-size: 13px; }
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary h2::after { content: " +"; color: var(--faint); font-weight: 400; }
+  details[open] summary h2::after { content: " −"; }
+
+  @media (max-width: 1000px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-right: 0; border-bottom: 1px solid var(--rule); padding: 12px 16px; }
+    nav.side h6, .side .foot { display: none; }
+    nav.side .grp { display: flex; gap: 2px; }
+    main { padding: 16px; }
+    .coins, .split { grid-template-columns: 1fr; }
+    .split > section:first-child { border-right: 0; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+    .market { grid-template-columns: 1fr 1fr; }
+    .hero { grid-template-columns: 1fr; padding: 28px 20px; }
+    section { padding: 24px 20px; }
+    .stat { padding: 16px 20px; }
+    .offer { min-width: 0; }
+    .hero > div { min-width: 0; }
+    .side a.item { gap: 6px; }
+    .stat strong { font-size: 26px; }
+    .checks { grid-template-columns: 1fr; }
+    .market > div:nth-child(2n) { border-right: 0; }
+    .market > div:nth-child(-n+4) { border-bottom: 1px solid var(--rule); }
+    .market > div:last-child { grid-column: 1 / -1; }
+  }
+  .side a.item b:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <p class="brand"><b>PayGate</b> for Priya's Pinpoint Weather</p>
-      <h1 id="headline">Checking your payment rails against CoinMarketCap</h1>
-      <p class="lede" id="lede">Agents pay Priya $0.01 a forecast over x402. PayGate guards her side of the checkout: it only offers coins that CoinMarketCap says are holding their value, in the market and on-chain.</p>
+<div class="shell">
+  <nav class="side" aria-label="Sections">
+    <a class="mark" href="#top"><i aria-hidden="true"></i>PayGate</a>
+    <div class="grp">
+      <h6>Guard</h6>
+      <a class="item" href="#top">Overview</a>
+      <a class="item" href="#coins">Coins <b id="n-coins"></b></a>
+      <a class="item" href="#market">Market</a>
+      <a class="item" href="#feed">Activity</a>
     </div>
-    <div class="totals" aria-live="polite">
-      <div><strong id="t-paid">0</strong><span>payments taken</span></div>
-      <div><strong id="t-usd">$0.00</strong><span>received</span></div>
-      <div><strong id="t-refused">0</strong><span>payments refused</span></div>
+    <div class="grp">
+      <h6>Prove</h6>
+      <a class="item" href="#receipts">Receipts <b id="n-receipts"></b></a>
+      <a class="item" href="#cmc">CMC checkout</a>
+      <a class="item" href="#evidence">Evidence</a>
     </div>
-  </header>
+    <div class="grp">
+      <h6>Test</h6>
+      <a class="item" href="/judge">Judge path</a>
+    </div>
+    <div class="foot"><strong>Priya's Pinpoint Weather</strong>$0.01 per forecast over x402</div>
+  </nav>
 
-  <main>
-    <div>
-      <div class="board" aria-label="Payment rails">
-        <div class="board-head"><span>Payment rails on offer to agents</span><span class="cmcfresh"><span class="dot"></span><span id="fresh">waiting for CoinMarketCap…</span></span></div>
-        <div id="tracks"></div>
+  <main id="top">
+    <div class="page">
+      <header class="hero">
+        <div>
+          <div class="live" id="live"><span class="pulse" aria-hidden="true"></span><span id="fresh">Connecting to CoinMarketCap</span></div>
+          <h1 id="headline">Checking every coin against CoinMarketCap.</h1>
+        </div>
+        <div class="offer" aria-live="polite"><div class="code"><span>Agents can pay in</span><b>402</b></div><div class="tokens" id="tokens"></div><small id="offer-price"></small></div>
+      </header>
+
+      <div class="stats">
+        <div class="stat"><span>Payments</span><strong id="t-paid">0</strong></div>
+        <div class="stat"><span>Received</span><strong id="t-usd">$0.00</strong></div>
+        <div class="stat"><span>Refused</span><strong id="t-refused">0</strong></div>
+        <div class="stat"><span>Market</span><strong id="t-market">–</strong></div>
       </div>
 
-      <section class="wide">
-        <h3>CoinMarketCap's own checkout, checked by PayGate</h3>
-        <p class="note">CoinMarketCap sells its API to agents over x402 too. This is the live offer its server returns (a free 402, nothing is paid), with every coin checked against CoinMarketCap data.</p>
-        <div id="offer"><p class="note">Loading CoinMarketCap's offer…</p></div>
+      <section id="needs-sec" hidden>
+        <div class="sh"><h2>Needs you</h2></div>
+        <div id="needs"></div>
       </section>
 
-      <section class="wide">
+      <section id="coins">
+        <div class="sh"><h2>Coins</h2><span class="aside">Scored by CoinMarketCap, market and on-chain</span></div>
+        <div class="coins" id="tracks"></div>
+      </section>
+
+      <section id="market">
+        <div class="sh"><h2>Market</h2><span class="aside" id="market-note"></span></div>
+        <div class="market" id="market-grid"></div>
+      </section>
+
+      <div class="split">
+        <section id="feed">
+          <div class="sh"><h2>Activity</h2><span class="aside">Live</span></div>
+          <ol class="feed" id="feedlist"></ol>
+        </section>
+        <section id="receipts">
+          <div class="sh"><h2>Receipts</h2><a class="aside" href="/receipts.csv">Export CSV</a></div>
+          <div id="rcpts"></div>
+        </section>
+      </div>
+
+      <section id="cmc">
+        <div class="sh"><h2>CoinMarketCap's own checkout</h2><span class="aside" id="offer-note"></span></div>
+        <div class="tw" id="offer"><p class="empty" style="padding:14px">Loading…</p></div>
+      </section>
+
+      <section id="evidence">
         <details>
-          <summary>Evidence: the CoinMarketCap API calls behind these decisions</summary>
-          <div id="calls" class="calls"></div>
+          <summary><div class="sh" style="margin:0"><h2>Evidence</h2><span class="aside">Every CoinMarketCap call</span></div></summary>
+          <div class="tw" id="calls" style="margin-top:16px"></div>
         </details>
       </section>
     </div>
-
-    <aside>
-      <div class="feed">
-        <h3>What PayGate did</h3>
-        <ol id="feed"></ol>
-      </div>
-    </aside>
   </main>
 </div>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const WORD = { active: "Accepting", watch: "Accepting, on watch", paused: "Pulled from checkout", "awaiting-restore": "Healthy again. Waiting for you" };
-const DRILLS = { "usdc-base-sepolia": { id: "usdc-svb-2023", label: "Replay USDC, March 2023" } };
+const WORD = { active: "Accepting", watch: "Watching", paused: "Pulled", "awaiting-restore": "Ready to restore" };
+const DRILLS = { "usdc-base-sepolia": { id: "usdc-svb-2023", label: "Replay March 2023" } };
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
 let state = null;
-let lastStatus = {};
+const lastStatus = {};
 const drillErrors = {};
 let seenSeq = 0;
 
 function ago(iso) {
   if (!iso) return "never";
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-  return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : new Date(iso).toLocaleString();
+  return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.round(s / 3600)}h ago`;
 }
-function money(n, d = 2) { return n == null ? "–" : `$${Number(n).toFixed(d)}`; }
+const money = (n, d = 2) => (n == null ? "–" : `$${Number(n).toFixed(d)}`);
+function big(n) {
+  if (n == null) return "–";
+  const a = Math.abs(n);
+  return a >= 1e12 ? `$${(n / 1e12).toFixed(2)}T` : a >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : a >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${n.toFixed(0)}`;
+}
 
 function spark(history, kind) {
   const pts = history.filter((h) => h.price != null);
-  if (pts.length < 2) return `<svg class="spark" viewBox="0 0 200 54" aria-hidden="true"></svg>`;
+  if (pts.length < 2) return `<svg class="spark" viewBox="0 0 300 64" aria-hidden="true"><line x1="0" x2="300" y1="32" y2="32" stroke="#ebebeb" stroke-dasharray="2 4"/></svg>`;
   const prices = pts.map((p) => p.price);
   let lo = Math.min(...prices), hi = Math.max(...prices);
-  if (kind === "usd-stable") { lo = Math.min(lo, 0.99); hi = Math.max(hi, 1.01); }
-  const pad = (hi - lo) * 0.1 || 0.001; lo -= pad; hi += pad;
-  const x = (i) => (i / (pts.length - 1)) * 200;
-  const y = (v) => 54 - ((v - lo) / (hi - lo)) * 54;
+  if (kind === "usd-stable") { lo = Math.min(lo, 0.995); hi = Math.max(hi, 1.005); }
+  const pad = (hi - lo) * 0.12 || 0.001; lo -= pad; hi += pad;
+  const x = (i) => (i / (pts.length - 1)) * 300;
+  const y = (v) => 64 - ((v - lo) / (hi - lo)) * 64;
   const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(" ");
-  const peg = kind === "usd-stable" ? `<line x1="0" x2="200" y1="${y(1).toFixed(1)}" y2="${y(1).toFixed(1)}" stroke="#9aa6b8" stroke-dasharray="3 3"/>` : "";
-  const dots = pts.map((p, i) => p.level === "pause" ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="2.6" fill="#c7362d"/>` : "").join("");
-  return `<svg class="spark" viewBox="0 0 200 54" preserveAspectRatio="none" role="img" aria-label="Price history">${peg}<path d="${d}" fill="none" stroke="#16213a" stroke-width="1.8" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+  const area = `${d} L300,64 L0,64 Z`;
+  const peg = kind === "usd-stable" ? `<line x1="0" x2="300" y1="${y(1).toFixed(1)}" y2="${y(1).toFixed(1)}" stroke="#d9d9d9" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>` : "";
+  const dots = pts.map((p, i) => (p.level === "pause" ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="2.4" fill="#d4231c"/>` : "")).join("");
+  return `<svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Price history">
+    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a0a0a" stop-opacity=".07"/><stop offset="1" stop-color="#0a0a0a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#g)"/>${peg}<path d="${d}" fill="none" stroke="#0a0a0a" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
 }
 
-function renderTracks() {
+const SHORT = { peg: "Peg", move1h: "1h move", liquidity: "24h volume", size: "Market cap", stale: "Freshness", missing: "Price", dexPeg: "On-chain", dexRange: "On-chain 24h", dexGap: "On-chain gap", dexLiquidity: "Pool depth" };
+
+function renderCoins() {
   const drills = Object.fromEntries(state.drills.map((d) => [d.railId, d]));
   $("#tracks").innerHTML = state.rails.map((r) => {
-    const s = r.sample, a = r.assessment;
-    const checks = (a?.checks ?? []).map((c) => `<li data-level="${c.level}" title="limit ${esc(c.limit)}">${esc(c.message)}</li>`).join("");
-    const priceLine = s?.price == null ? "–" : r.kind === "usd-stable" ? `$${s.price.toFixed(4)}` : `$${s.price.toFixed(4)}`;
-    const sub = r.kind === "usd-stable" ? "should be $1.0000" : "per EURC, live from CMC";
-    const charge = r.priceTokens == null ? "" : `Agents pay ${r.priceTokens} ${esc(r.symbol)} per forecast`;
+    const s = r.sample;
+    const checks = (r.assessment?.checks ?? []).map((c) => `<li data-level="${c.level}" title="${esc(c.message)} (limit ${esc(c.limit)})"><span>${esc(SHORT[c.id] ?? c.id)}</span><span class="v">${esc(String(c.value).replace(/ to \$?/, "–"))}</span></li>`).join("");
     const drill = drills[r.id];
-    const drillDef = DRILLS[r.id];
-    const actions = [
-      r.status === "awaiting-restore" ? `<button class="btn restore" data-restore="${r.id}">Restore ${esc(r.symbol)}</button>` : "",
-      r.status === "active" || r.status === "watch" ? `<button class="btn" data-pause="${r.id}">Pull by hand</button>` : "",
-      drillDef && !drill ? `<button class="btn drill" data-drill="${r.id}" data-scenario="${drillDef.id}">${esc(drillDef.label)}</button>` : "",
-      drill ? `<button class="btn drill" data-stopdrill="${r.id}">Stop replay</button>` : "",
+    const def = DRILLS[r.id];
+    const acts = [
+      r.status === "awaiting-restore" ? `<button class="btn solid" data-restore="${r.id}">Restore</button>` : "",
+      r.status === "active" || r.status === "watch" ? `<button class="btn" data-pause="${r.id}">Pull</button>` : "",
+      def && !drill ? `<button class="btn" data-drill="${r.id}" data-scenario="${def.id}">${esc(def.label)}</button>` : "",
+      drill ? `<button class="btn" data-stopdrill="${r.id}">Stop replay</button>` : "",
     ].join("");
-    const drillBar = drill
-      ? `<div class="drillbar"><span>Replaying ${esc(drill.label)}, now at ${new Date(drill.at).toUTCString().slice(5, 22)} UTC</span><progress max="${drill.total}" value="${drill.index}"></progress></div>`
-      : drillErrors[r.id] ? `<div class="drillbar" role="status"><span>Replay not started. ${esc(drillErrors[r.id])}</span></div>` : "";
+    const bar = drill
+      ? `<div class="bar"><span>Replaying CMC history · ${new Date(drill.at).toUTCString().slice(5, 16)}</span><progress max="${drill.total}" value="${drill.index}"></progress></div>`
+      : drillErrors[r.id] ? `<div class="bar" role="status">${esc(drillErrors[r.id])}</div>` : "";
     const changed = lastStatus[r.id] && lastStatus[r.id] !== r.status ? " changed" : "";
     lastStatus[r.id] = r.status;
-    return `<article class="track${changed}" data-status="${r.status}">
-      <div class="signal" aria-hidden="true"><span class="lamp r"></span><span class="lamp a"></span><span class="lamp g"></span></div>
-      <div class="body">
-        <div class="rail-title"><h2>${esc(r.symbol)}</h2><span class="chain">${esc(r.kind === "usd-stable" ? "Dollar stablecoin" : "Euro stablecoin, charged in dollars")} on ${esc(r.networkName)}</span></div>
-        <p class="state-line"><span class="word">${WORD[r.status] ?? r.status}.</span> ${esc(r.status === "active" ? "" : r.reason)}</p>
-        <ul class="checks">${checks}</ul>
-        <p class="identity">${r.verified ? `CoinMarketCap confirms this contract: <span class="cmc">${esc(r.verifyReason)}</span>${r.verifySource === "recorded" ? " (recorded check)" : ""}` : `Not trusted: ${esc(r.verifyReason)}`}${r.marketTwin ? ". Testnet token, scored by its mainnet twin." : ""}</p>
+    return `<article class="coin${changed}" data-status="${r.status}">
+      <div class="coin-top">
+        <div><div class="sym">${esc(r.symbol)}</div><div class="chain">${esc(r.networkName)}${r.kind === "priced" ? " · priced live" : ""}</div></div>
+        <span class="chip ${r.status}">${WORD[r.status] ?? r.status}</span>
       </div>
-      <div class="gauge">
-        <div class="price">${priceLine} <small>${sub}</small></div>
-        ${spark(r.history, r.kind)}
-        <div class="charge">${charge}</div>
-        <div class="actions">${actions}</div>
-      </div>
-      ${drillBar}
+      <div class="px">${s?.price == null ? "–" : `$${s.price.toFixed(4)}`}<small>${r.kind === "usd-stable" ? "peg $1.0000" : "per EURC"}</small></div>
+      ${spark(r.history, r.kind)}
+      <ul class="checks">${checks || `<li><span>Waiting for data</span></li>`}</ul>
+      ${bar}
+      <div class="coin-foot"><span class="charge">${r.priceTokens == null ? "" : `<span class="mono">${r.priceTokens}</span> ${esc(r.symbol)} per call`}</span><div class="acts">${acts}</div></div>
     </article>`;
   }).join("");
+  $("#n-coins").textContent = `${state.rails.filter((r) => r.accepting).length}/${state.rails.length}`;
+}
+
+function renderNeeds() {
+  const items = state.rails.filter((r) => r.status === "awaiting-restore" || r.status === "paused");
+  $("#needs").innerHTML = items.length
+    ? `<ol class="needs">${items.map((r, i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${r.status === "awaiting-restore" ? `${esc(r.symbol)} is healthy again` : `${esc(r.symbol)} pulled`}<span class="why">${esc(r.reason.replace(/\s*\(paused by [^)]*\)/, ""))}</span></span>${r.status === "awaiting-restore" ? `<button class="btn solid" data-restore="${r.id}">Restore ${esc(r.symbol)}</button>` : `<span class="chip paused">Pulled</span>`}</li>`).join("")}</ol>`
+    : "";
+  $("#needs-sec").hidden = !items.length;
 }
 
 function renderHeader() {
   const on = state.rails.filter((r) => r.accepting).map((r) => r.symbol);
   const off = state.rails.filter((r) => !r.accepting).map((r) => r.symbol);
   const waiting = state.rails.filter((r) => r.status === "awaiting-restore").map((r) => r.symbol);
+  const and = (a) => a.join(" and ");
   let h;
-  if (!state.rails.some((r) => r.sample)) h = "Checking your payment rails against CoinMarketCap";
-  else if (!on.length) h = "Every rail is paused. No sale beats a broken coin.";
-  else if (waiting.length) h = `${waiting.join(" and ")} looks healthy again. Restore it when you're ready.`;
-  else if (off.length) h = `${off.join(" and ")} pulled. Agents are paying in ${on.join(" and ")}.`;
-  else h = `Taking payments in ${on.join(" and ")}.`;
-  $("#headline").textContent = h;
+  if (!state.rails.some((r) => r.sample)) h = `Checking every coin against CoinMarketCap.`;
+  else if (!on.length) h = `Every coin paused. <span class="dim">No sale beats a broken coin.</span>`;
+  else if (waiting.length) h = `${and(waiting)} is healthy again. <span class="dim">Restore it when you're ready.</span>`;
+  else if (off.length) h = `${and(off)} pulled. <span class="dim">Agents pay in ${and(on)}.</span>`;
+  else h = `Taking ${and(on)}. <span class="dim">Every coin is holding.</span>`;
+  $("#headline").innerHTML = h;
+  $("#tokens").innerHTML = state.rails.map((r) => `<span class="tok${r.accepting ? "" : " off"}"><i>${esc(r.symbol[0])}</i>${esc(r.symbol)}</span>`).join("");
+  const firstOn = state.rails.find((r) => r.accepting && r.priceTokens != null);
+  $("#offer-price").textContent = on.length ? `$0.01 per forecast, over x402` : "Sales paused until a coin is healthy";
   const t = state.totals;
   $("#t-paid").textContent = t.settled;
   $("#t-usd").textContent = money(t.settledUsd, 2);
   $("#t-refused").textContent = t.refused;
-  const src = state.cmc.access === "replay" ? "recorded CMC data" : state.cmc.access === "keyless" ? "CMC keyless API" : "CMC Pro API";
-  $("#fresh").textContent = state.cmc.lastError ? `CoinMarketCap unreachable: ${state.cmc.lastError}` : `Checked ${ago(state.cmc.lastPollAt)} with the ${src}, every ${state.cmc.pollSeconds}s`;
+  $("#t-market").textContent = state.market.tightened ? (state.market.drill ? "Drill" : "Stressed") : "Calm";
+  const src = state.cmc.access === "replay" ? "recorded" : state.cmc.access === "keyless" ? "keyless" : "Pro API";
+  const err = state.cmc.lastError;
+  $("#live").classList.toggle("err", Boolean(err));
+  $("#fresh").textContent = err
+    ? (state.cmc.coolingSeconds ? `CoinMarketCap rate limit · retrying in ${state.cmc.coolingSeconds}s` : "CoinMarketCap unreachable")
+    : `CoinMarketCap ${src} · checked ${ago(state.cmc.lastPollAt)}`;
 }
 
-function feedItem(e) {
-  const tx = e.data?.tx ? ` <a href="https://sepolia.basescan.org/tx/${esc(e.data.tx)}" target="_blank" rel="noopener">view transaction</a>` : "";
-  return `<li data-type="${e.type}" class="${e.seq > seenSeq ? "new" : ""}"><span class="k"></span><div>${esc(e.message)}${tx}<time datetime="${e.at}">${new Date(e.at).toLocaleTimeString()}</time></div></li>`;
+function renderMarket() {
+  const m = state.market, l = m.latest, p = state.policy;
+  const chg = l?.totalMarketCapChange24hPct;
+  $("#market-grid").innerHTML = `
+    <div><span>Crypto market, 24h</span><strong>${chg == null ? "–" : `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`}</strong></div>
+    <div><span>Stablecoin supply</span><strong>${big(l?.stablecoinMarketCapUsd)}</strong></div>
+    <div><span>Fear & Greed</span><strong>${l?.fearGreed ? l.fearGreed.value : "–"}</strong></div>
+    <div><span>Pull at</span><strong>±${(p.pegPauseBps / 100).toFixed(2)}%</strong></div>
+    <div><button class="btn${m.drill ? " solid" : ""}" data-stress="${m.drill ? "off" : "on"}">${m.drill ? "End stress drill" : "Stress drill"}</button></div>`;
+  $("#market-note").textContent = m.tightened ? (m.drill ? "Drill: limits tightened" : m.reasons.join(" · ")) : "Limits tighten in a crash";
+}
+
+function short(m) {
+  if (/^CMC poll failed/.test(m)) return "CoinMarketCap busy, judging on last reading";
+  m = m.split(": ")[0].replace(/\s*\(.*$/, "");
+  return m.length > 64 ? m.slice(0, 62) + "…" : m;
 }
 function renderFeed() {
   const items = state.ledger.filter((e) => e.type !== "cmc_call").slice(-60).reverse();
-  $("#feed").innerHTML = items.length ? items.map(feedItem).join("") : `<li><span class="k"></span><div>Nothing yet. Point an agent at /api/forecast to see payments land.</div></li>`;
+  $("#feedlist").innerHTML = items.length
+    ? items.map((e) => {
+        const tx = e.data?.tx ? ` <a href="https://sepolia.basescan.org/tx/${esc(e.data.tx)}" target="_blank" rel="noopener">tx</a>` : "";
+        return `<li data-type="${e.type}" class="${e.seq > seenSeq && seenSeq ? "new" : ""}"><time datetime="${e.at}">${new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}</time><div>${esc(short(e.message))}${tx}</div></li>`;
+      }).join("")
+    : `<li><time></time><div class="empty">Quiet so far.</div></li>`;
   seenSeq = Math.max(seenSeq, ...state.ledger.map((e) => e.seq), 0);
 }
+
+function renderReceipts() {
+  const r = state.receipts;
+  $("#n-receipts").textContent = r.count || "";
+  $("#rcpts").innerHTML = r.latest.length
+    ? `<div class="tw"><table><thead><tr><th>Paid</th><th class="num">Amount</th><th class="num">CMC price</th></tr></thead><tbody>${r.latest.map((x) => `<tr><td><a href="/receipts/${esc(x.id)}" target="_blank" rel="noopener">${new Date(x.at).toLocaleTimeString([], { hour12: false })}</a></td><td class="num">${x.amount} ${esc(x.rail.symbol)}</td><td class="num">${x.cmc.price == null ? "–" : "$" + x.cmc.price.toFixed(4)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="empty">Every payment, signed with its CoinMarketCap price.</p>`;
+}
+
 function renderCalls() {
-  const rows = state.cmc.recentCalls.map((c) => `<tr><td>${new Date(c.at).toLocaleTimeString()}</td><td><code>${esc(c.endpoint)}</code></td><td>${esc(Object.entries(c.params).map(([k, v]) => `${k}=${v}`).join("&"))}</td><td>${esc(c.access)}</td><td>${c.httpStatus}</td><td>${esc(c.cmcTimestamp ?? "")}</td><td class="num">${c.creditCount ?? ""}</td></tr>`).join("");
-  $("#calls").innerHTML = rows ? `<table><thead><tr><th>Time</th><th>Endpoint</th><th>Parameters</th><th>Access</th><th>HTTP</th><th>CMC timestamp</th><th>Credits</th></tr></thead><tbody>${rows}</tbody></table>` : "<p class='note'>No calls yet.</p>";
+  const rows = state.cmc.recentCalls.map((c) => `<tr><td class="num">${new Date(c.at).toLocaleTimeString([], { hour12: false })}</td><td><code>${esc(c.endpoint)}</code></td><td>${esc(c.access)}</td><td class="num">${c.httpStatus}</td><td class="num">${c.creditCount ?? ""}</td></tr>`).join("");
+  $("#calls").innerHTML = rows ? `<table><thead><tr><th>Time</th><th>Endpoint</th><th>Access</th><th class="num">HTTP</th><th class="num">Credits</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty" style="padding:14px">No calls yet.</p>`;
 }
 
 async function loadOffer() {
@@ -278,20 +438,21 @@ async function loadOffer() {
     const r = await fetch("/cmc-offer").then((x) => x.json());
     if (r.error) throw new Error(r.error);
     const best = r.best;
-    $("#offer").innerHTML = `<table><thead><tr><th>Chain</th><th>Coin the server names</th><th>Who CMC says it is</th><th class="num">Price</th><th class="num">On-chain now</th><th class="num">On-chain 24h range</th><th class="num">Cost of one call</th><th>PayGate</th></tr></thead><tbody>${r.rows.map((x) => {
+    $("#offer").innerHTML = `<table><thead><tr><th>Coin</th><th>Chain</th><th class="num">Market</th><th class="num">On-chain</th><th class="num">On-chain 24h</th><th>PayGate</th></tr></thead><tbody>${r.rows.map((x) => {
       const lvl = x.verified ? x.assessment?.level ?? "unknown" : "unknown";
-      const word = !x.verified ? "unverified" : lvl === "ok" ? "healthy" : lvl === "watch" ? "watch" : "pull";
+      const chip = !x.verified ? `<span class="chip">Unverified</span>` : lvl === "ok" ? `<span class="chip active">Healthy</span>` : lvl === "watch" ? `<span class="chip watch">Watch</span>` : `<span class="chip paused">Pull</span>`;
       const isBest = best && x.asset === best.asset && x.network === best.network && x.transferMethod === best.transferMethod;
-      return `<tr class="${isBest ? "best" : ""}"><td>${esc(x.networkName)}</td><td>${esc(x.tokenName)} <small>(${esc(x.transferMethod)})</small></td><td>${x.identity ? `${esc(x.identity.name)} (${esc(x.identity.symbol)})` : esc(x.verifyReason)}</td><td class="num">${x.price == null ? "–" : "$" + x.price.toFixed(4)}</td><td class="num">${x.dex?.price == null ? "–" : "$" + x.dex.price.toFixed(4)}</td><td class="num">${x.dex?.low24h == null ? "–" : `$${x.dex.low24h.toFixed(4)} to $${x.dex.high24h.toFixed(4)}`}</td><td class="num">${x.costUsd == null ? "–" : "$" + x.costUsd.toFixed(4)}</td><td><span class="pill ${lvl}">${word}</span>${isBest ? " best rail" : ""}${x.assessment && x.assessment.level !== "ok" ? `<br><small>${esc(x.assessment.headline)}</small>` : ""}</td></tr>`;
-    }).join("")}</tbody></table><p class="note" style="margin-top:8px">Fetched ${ago(r.fetchedAt)} from <code>${esc(r.url)}</code>.</p>`;
+      return `<tr class="${isBest ? "best" : ""}" title="${esc(x.assessment?.headline ?? x.verifyReason ?? "")}"><td>${esc(x.identity?.symbol ?? x.tokenName)} <small>${esc(x.transferMethod ?? "")}</small>${isBest ? ` <small>· best</small>` : ""}</td><td>${esc(x.networkName)}</td><td class="num">${x.price == null ? "–" : "$" + x.price.toFixed(4)}</td><td class="num">${x.dex?.price == null ? "–" : "$" + x.dex.price.toFixed(4)}</td><td class="num">${x.dex?.low24h == null ? "–" : `${x.dex.low24h.toFixed(4)}–${x.dex.high24h.toFixed(4)}`}</td><td>${chip}</td></tr>`;
+    }).join("")}</tbody></table>`;
+    $("#offer-note").textContent = `${r.rows.length} options · scored ${ago(r.fetchedAt)}`;
   } catch (e) {
-    $("#offer").innerHTML = `<p class="note">Couldn't load CoinMarketCap's offer: ${esc(e.message)}. It retries in two minutes.</p>`;
+    $("#offer").innerHTML = `<p class="empty" style="padding:14px">Unavailable right now. Retrying in two minutes.</p>`;
   }
 }
 
 async function refresh() {
   state = await fetch("/state").then((r) => r.json());
-  renderHeader(); renderTracks(); renderFeed(); renderCalls();
+  renderHeader(); renderNeeds(); renderCoins(); renderMarket(); renderFeed(); renderReceipts(); renderCalls();
 }
 let pending = null;
 const soon = () => { clearTimeout(pending); pending = setTimeout(refresh, 120); };
@@ -301,11 +462,12 @@ document.addEventListener("click", async (ev) => {
   if (!b) return;
   b.disabled = true;
   try {
-    if (b.dataset.restore) await fetch(`/rails/${b.dataset.restore}/restore`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: "Priya" }) });
-    if (b.dataset.pause) await fetch(`/rails/${b.dataset.pause}/pause`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: "Priya", reason: "pulled by hand" }) });
+    if (b.dataset.restore) await post(`/rails/${b.dataset.restore}/restore`, { by: "Priya" });
+    if (b.dataset.pause) await post(`/rails/${b.dataset.pause}/pause`, { by: "Priya", reason: "pulled by hand" });
+    if (b.dataset.stress) await post("/market/drill", { on: b.dataset.stress === "on" });
     if (b.dataset.drill) {
-      const r = await fetch(`/drills/${b.dataset.drill}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenarioId: b.dataset.scenario }) }).then((x) => x.json());
-      drillErrors[b.dataset.drill] = r.error ?? null;
+      const r = await post(`/drills/${b.dataset.drill}`, { scenarioId: b.dataset.scenario }).then((x) => x.json());
+      drillErrors[b.dataset.drill] = r.error ? "Replay needs CoinMarketCap history (API key)." : null;
     }
     if (b.dataset.stopdrill) await fetch(`/drills/${b.dataset.stopdrill}`, { method: "DELETE" });
   } finally { soon(); }

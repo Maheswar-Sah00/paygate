@@ -6,97 +6,97 @@
 <title>PayGate: for judges</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  :root { --paper: #e9eef3; --panel: #f7f9fb; --ink: #16213a; --ink-soft: #55627a; --steel: #9aa6b8; --rule: #cfd7e1; --go: #17924f; --caution: #d79a00; --stop: #c7362d; --cmc: #3861fb; }
+  :root { --paper: #ffffff; --panel: #fafafa; --ink: #0a0a0a; --ink-soft: #737373; --steel: #d9d9d9; --rule: #ebebeb; --go: #0a0a0a; --caution: #404040; --stop: #d4231c; --cmc: #0a0a0a; }
   * { box-sizing: border-box; }
-  html { font-family: "Archivo", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  html { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); background: var(--paper); }
   body { margin: 0; font-size: 16px; line-height: 1.5; font-feature-settings: "tnum" 1; }
   :focus-visible { outline: 3px solid var(--cmc); outline-offset: 2px; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 72px; }
-  .brand { font-variation-settings: "wdth" 70; font-weight: 800; font-size: 15px; color: var(--ink-soft); margin: 0 0 8px; }
+  .brand { font-weight: 500; font-size: 15px; color: var(--ink-soft); margin: 0 0 8px; }
   .brand a { color: inherit; }
-  h1 { margin: 0; font-variation-settings: "wdth" 75; font-weight: 800; font-size: clamp(32px, 5vw, 52px); line-height: 1.02; max-width: 18ch; }
+  h1 { margin: 0; font-weight: 500; letter-spacing: -0.035em; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.06; max-width: 18ch; }
   .lede { color: var(--ink-soft); max-width: 62ch; margin: 12px 0 28px; }
-  ol.path { list-style: none; counter-reset: step; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+  ol.path { list-style: none; counter-reset: step; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
   ol.path > li { counter-increment: step; display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
-  ol.path > li::before { content: counter(step); font-variation-settings: "wdth" 70; font-weight: 800; font-size: 28px; line-height: 1; color: var(--ink); }
-  h2 { margin: 0 0 4px; font-size: 19px; font-variation-settings: "wdth" 85; }
+  ol.path > li::before { content: counter(step, decimal-leading-zero); font-family: "Geist Mono", monospace; font-weight: 400; font-size: 13px; line-height: 1.9; color: #a3a3a3; }
+  h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
   p { margin: 0 0 10px; max-width: 64ch; }
   .note { color: var(--ink-soft); font-size: 14px; }
-  button { font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; border: 0; border-radius: 6px; padding: 8px 14px; background: var(--ink); color: #fff; }
-  button.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--steel); }
+  button { font: inherit; font-weight: 500; font-size: 13px; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 14px; background: var(--ink); color: #fff; }
+  button.quiet { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--steel); }
   button:disabled { opacity: .5; cursor: wait; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
   .out { margin-top: 10px; background: var(--panel); border-radius: 6px; padding: 10px 12px; font-size: 14px; min-height: 1.5em; }
   .out:empty { display: none; }
-  .coin { display: inline-block; font-weight: 800; padding: 1px 8px; border-radius: 99px; margin-right: 6px; background: #e5f4ec; color: #0f5e33; }
-  .coin.off { background: #fbe4e2; color: #8e221b; text-decoration: line-through; }
-  code { font-size: 13px; background: #dfe6ee; padding: 1px 5px; border-radius: 4px; }
+  .coin { display: inline-block; font-weight: 500; padding: 2px 10px; border-radius: 99px; margin-right: 6px; background: #0a0a0a; color: #fff; }
+  .coin.off { background: #fff7f6; color: #d4231c; box-shadow: inset 0 0 0 1px #f2c4c1; text-decoration: line-through; }
+  code { font-family: "Geist Mono", monospace; font-size: 12px; background: #f4f4f4; padding: 1px 5px; border-radius: 4px; }
   a { color: var(--cmc); }
-  .claim { background: var(--ink); color: #fff; border-radius: 14px; padding: 18px 20px; margin: 0 0 28px; }
+  .claim { background: var(--ink); color: #fff; border-radius: 12px; padding: 18px 20px; margin: 0 0 28px; }
   .claim p { margin: 0; max-width: none; }
-  .claim strong { font-variation-settings: "wdth" 80; }
+  
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="brand"><a href="/">PayGate</a> for judges, no login, no wallet, no key</p>
-  <h1>See a broken coin refused at checkout in 30 seconds.</h1>
-  <p class="lede">Priya sells weather forecasts to AI agents for $0.01 over x402. PayGate guards her side of the checkout with CoinMarketCap data. Everything below calls this running server; nothing is mocked.</p>
+  <p class="brand"><a href="/">PayGate</a> · no login, no wallet, no key</p>
+  <h1>Watch a broken coin get refused. 30 seconds.</h1>
+  <p class="lede">Priya sells forecasts to AI agents for $0.01 over x402. Every button hits the live server.</p>
 
-  <div class="claim"><p><strong>The claim:</strong> when CoinMarketCap shows a stablecoin breaking, in the market or on-chain, PayGate removes it from the payment offer agents receive and refuses payments already signed in it. It comes back only when Priya restores it.</p></div>
+  <div class="claim"><p>When CoinMarketCap shows a coin breaking, PayGate pulls it from checkout. Only Priya can bring it back.</p></div>
 
   <ol class="path">
     <li><div>
       <h2>Ask for a forecast without paying</h2>
-      <p>The paid API answers 402 Payment Required with the coins it accepts. Right now:</p>
+      <p>The API answers 402 with the coins it accepts.</p>
       <div class="row"><button data-act="offer">Ask for a forecast</button></div>
       <div class="out" id="out-offer"></div>
     </div></li>
     <li><div>
       <h2>Pull USDC</h2>
-      <p>In a real depeg CoinMarketCap data does this; here you press the button that Priya has on her dashboard.</p>
+      <p>In a real depeg, CoinMarketCap data does this.</p>
       <div class="row"><button data-act="pull">Pull USDC</button></div>
       <div class="out" id="out-pull"></div>
     </div></li>
     <li><div>
       <h2>Ask again</h2>
-      <p>The offer no longer contains USDC. An agent still gets a way to pay, in EURC priced live by CoinMarketCap, so Priya still makes the sale.</p>
+      <p>USDC is gone. Agents pay in EURC, so the sale still happens.</p>
       <div class="row"><button data-act="offer2">Ask for a forecast again</button></div>
       <div class="out" id="out-offer2"></div>
     </div></li>
     <li><div>
-      <h2>Watch it on the dashboard</h2>
-      <p>The USDC lamp is red and the feed says why. After 3 healthy CoinMarketCap readings (about 3 minutes) a <strong>Restore USDC</strong> button appears. USDC never returns without it.</p>
+      <h2>Restore it</h2>
+      <p>After 3 healthy readings, Restore appears on the dashboard. Nothing returns without it.</p>
       <div class="row"><a href="/" target="_blank" rel="noopener">Open Priya's dashboard</a></div>
     </div></li>
     <li><div>
       <h2>Tighten for a crash</h2>
-      <p>PayGate reads CoinMarketCap's whole-market data every 15 minutes. In a crash or extreme fear, every coin's limits tighten. This drill applies the tighter limits now, so you can see them; it is labelled as a drill in Priya's feed.</p>
+      <p>In a market crash, every coin's limits tighten.</p>
       <div class="row"><button data-act="stress-on">Start stress drill</button><button class="quiet" data-act="stress-off">End drill</button></div>
       <div class="out" id="out-stress"></div>
     </div></li>
     <li><div>
       <h2>See what a buying agent sees first</h2>
-      <p>Agents can check which coins Priya takes before they sign anything. AI agents get the same through PayGate's MCP tools (<code>npm run mcp</code>).</p>
+      <p>Agents can check before they pay. Also as MCP tools.</p>
       <div class="row"><button data-act="preflight">Read the agent preflight</button></div>
       <div class="out" id="out-preflight"></div>
     </div></li>
     <li><div>
       <h2>Replay a real depeg</h2>
-      <p>On the dashboard, <strong>Replay USDC, March 2023</strong> feeds CoinMarketCap's real prices from the Silicon Valley Bank weekend through the same rules. It needs CMC history, so it runs with a CMC API key or recorded history.</p>
+      <p>On the dashboard: CoinMarketCap's real prices from the SVB weekend, through the same rules.</p>
     </div></li>
     <li><div>
       <h2>Check the evidence</h2>
-      <p>Every decision cites the CoinMarketCap calls behind it.</p>
+      <p>Every decision cites its CoinMarketCap calls.</p>
       <div class="row">
-        <a href="/state" target="_blank" rel="noopener">Live state and recent CMC calls (JSON)</a>
-        <a href="/cmc-offer" target="_blank" rel="noopener">CoinMarketCap's own x402 offer, scored (JSON)</a>
-        <a href="/receipts" target="_blank" rel="noopener">Signed payment receipts (JSON)</a>
+        <a href="/state" target="_blank" rel="noopener">State</a>
+        <a href="/cmc-offer" target="_blank" rel="noopener">CMC checkout</a>
+        <a href="/receipts" target="_blank" rel="noopener">Receipts</a>
         <a href="/metrics" target="_blank" rel="noopener">Metrics</a>
       </div>
-      <p class="note" style="margin-top:10px">Tests: <code>npm test</code> includes a full x402 payment with the real x402 client that is refused once its coin is pulled.</p>
+      
     </div></li>
   </ol>
 </div>

@@ -34,17 +34,17 @@ ${
 }`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${head} · PayGate</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#e9eef3;--ink:#16213a;--soft:#55627a;--go:#17924f;--stop:#c7362d}
-html{font-family:Archivo,system-ui,sans-serif;background:var(--paper);color:var(--ink)}body{margin:0}
+:root{--paper:#fafafa;--ink:#0a0a0a;--soft:#737373;--go:#0a0a0a;--stop:#d4231c}
+html{font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--paper);color:var(--ink)}body{margin:0}
 main{max-width:560px;margin:10vh auto;padding:0 24px}
-.brand{font-weight:800;color:var(--soft);font-variation-settings:"wdth" 70}
-h1{font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.04;margin:6px 0 16px}
-.price{font-size:20px;font-weight:700}
-li{margin:4px 0}li.ok{color:var(--go)}li.watch{color:#8a6400}li.pause{color:var(--stop)}
-button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:8px;padding:14px 22px;background:var(--ink);color:#fff;cursor:pointer}
-:focus-visible{outline:3px solid #3861fb;outline-offset:2px}.note{color:var(--soft);font-size:14px}a{color:#3861fb}
+.brand{font-weight:500;color:var(--soft)}
+h1{font-weight:500;letter-spacing:-.035em;font-size:clamp(30px,6vw,46px);line-height:1.04;margin:6px 0 16px}
+.price{font-size:20px;font-weight:400;letter-spacing:-.03em}
+li{margin:4px 0}li.ok{color:var(--go)}li.watch{color:#404040}li.pause{color:var(--stop)}
+button{font:inherit;font-weight:500;font-size:16px;border:0;border-radius:10px;padding:14px 22px;background:var(--ink);color:#fff;cursor:pointer}
+:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}.note{color:var(--soft);font-size:14px}a{color:#0a0a0a}
 </style></head><body><main>
 <p class="brand">PayGate for ${esc(o.merchantName)}</p>
 <h1>${head}</h1>
