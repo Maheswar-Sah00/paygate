@@ -15,6 +15,7 @@ import { scoreCmcOffer, type OfferReport } from "./cmcOffer.js";
 import { persistRailStatus } from "./railStore.js";
 import { Alerter, loadSecret, verifyRestoreToken } from "./alerts.js";
 import { restorePage, type RestorePageOptions } from "./restorePage.js";
+import { Receipts, type Receipt } from "./receipts.js";
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 4020);
@@ -83,6 +84,9 @@ const alerter = new Alerter({
   webhookUrl: env.ALERT_WEBHOOK_URL || undefined,
   secret: SECRET,
 });
+
+const receipts = new Receipts(SECRET, path.resolve("data/receipts.jsonl"));
+receipts.follow(ledger, engine, rails);
 
 const clients = new Set<Response>();
 function broadcast(event: string, data: unknown): void {
@@ -231,6 +235,20 @@ app.post("/restore/:token", (req, res) => {
   } catch (err) {
     res.status(409).send(restorePage({ ...r.page, canRestore: false, error: (err as Error).message }));
   }
+});
+
+app.get("/receipts", (_req, res) => res.json({ count: receipts.list.length, receipts: receipts.list.slice(-100).reverse() }));
+app.get("/receipts.csv", (_req, res) => res.type("text/csv").attachment("paygate-receipts.csv").send(receipts.csv()));
+app.get("/receipts/:id", (req, res) => {
+  const r = receipts.get(req.params.id);
+  if (!r) return void res.status(404).json({ error: "no such receipt" });
+  res.json({ receipt: r, signatureValid: receipts.verify(r) });
+});
+/** Anyone holding a receipt can check it was issued by this PayGate and not altered. */
+app.post("/receipts/verify", (req, res) => {
+  const r = req.body as Receipt;
+  if (!r || typeof r.sig !== "string") return void res.status(400).json({ error: "send a receipt JSON body" });
+  res.json({ valid: receipts.verify(r) });
 });
 
 app.get("/alerts", (_req, res) => res.json({ channels: alerter.channels, publicUrl: PUBLIC_URL, sent: alerter.sent }));
