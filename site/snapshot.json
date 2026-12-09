@@ -1,0 +1,38 @@
+{
+ "takenAt": "2026-12-09T05:09:02.860Z",
+ "rails": [
+  {
+   "symbol": "USDC",
+   "networkName": "Base Sepolia",
+   "status": "active",
+   "accepting": true,
+   "price": 0.9998731660196668,
+   "kind": "usd-stable"
+  },
+  {
+   "symbol": "EURC",
+   "networkName": "Base Sepolia",
+   "status": "watch",
+   "accepting": true,
+   "price": 1.0859919183440248,
+   "kind": "priced"
+  }
+ ],
+ "market": {
+  "fearGreed": {
+   "value": 4,
+   "label": "Extreme fear"
+  },
+  "tightened": true,
+  "stablecoinMarketCapUsd": 264362939193.36774
+ },
+ "policy": {
+  "pegPauseBps": 30
+ },
+ "totals": {
+  "settled": 3,
+  "settledUsd": 0.03,
+  "refused": 0
+ },
+ "receipts": 3
+}

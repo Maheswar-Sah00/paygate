@@ -111,14 +111,15 @@ There is no restore tool, on purpose. An agent can take a coin off sale, but onl
 
 ### Deploy
 
-`Dockerfile` and `fly.toml` are included. Fly.io runs one always-on machine, so the live stream and the CMC polling never sleep, with a volume for the ledger, receipts and rail status:
+**Server on Render** (free, no card). `render.yaml` is a Render Blueprint:
 
-```bash
-fly launch --no-deploy --copy-config --name <your-app>
-fly volumes create paygate_data --size 1
-fly secrets set CMC_API_KEY=... PUBLIC_URL=https://<your-app>.fly.dev
-fly deploy
-```
+1. In Render: **New > Blueprint**, pick this repo.
+2. Fill in the secrets it asks for: `CMC_API_KEY`, `PUBLIC_URL` (the service's own `https://….onrender.com` URL), `PAYGATE_CORS_ORIGINS` (the GitHub Pages URL), and optionally `RESEND_API_KEY` and `ALERT_EMAIL_TO`.
+3. Deploy. The free plan sleeps after 15 minutes without visits and wakes in about a minute; while asleep it makes no CMC calls.
+
+The free plan has no persistent disk, so the ledger, receipts and rail status start fresh after the service sleeps or redeploys. `PAYGATE_SECRET` is set in Render, so restore links and receipt signatures stay valid. A paid instance with a disk, or the included `Dockerfile` and `fly.toml`, keeps everything.
+
+**Showcase on GitHub Pages.** `site/` is a static page with the product running live inside it: it reads the Render server's state, and shows a dated snapshot of real CMC data while the server wakes. `.github/workflows/pages.yml` publishes it on every push. Set the Render URL in `site/config.js`, and in the repo choose **Settings > Pages > Source: GitHub Actions**.
 
 ### Optional: real payments on Base Sepolia
 

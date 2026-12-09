@@ -42,6 +42,25 @@ const pg = await createPayGate({
 });
 
 const app = express();
+app.set("trust proxy", true);
+
+/**
+ * Read-only endpoints may be read from other sites: anyone for the agent preflight and health check,
+ * and the listed origins (the GitHub Pages showcase) for live state. Nothing that changes the checkout.
+ */
+const CORS_ORIGINS = (env.PAYGATE_CORS_ORIGINS ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
+const PUBLIC_READS = new Set(["/.well-known/paygate.json", "/healthz"]);
+const SHOWCASE_READS = new Set(["/state", "/cmc-offer", "/receipts"]);
+app.use((req, res, next) => {
+  if (req.method !== "GET") return next();
+  const origin = req.header("origin")?.replace(/\/$/, "");
+  if (PUBLIC_READS.has(req.path)) res.set("Access-Control-Allow-Origin", "*");
+  else if (origin && SHOWCASE_READS.has(req.path) && CORS_ORIGINS.includes(origin)) {
+    res.set("Access-Control-Allow-Origin", origin);
+    res.set("Vary", "Origin");
+  }
+  next();
+});
 app.use(express.json());
 app.use(pg.middleware);
 app.use(pg.router);

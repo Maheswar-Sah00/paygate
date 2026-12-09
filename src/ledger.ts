@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import { appendFile, mkdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 export type LedgerType =
@@ -33,6 +34,20 @@ export class Ledger extends EventEmitter {
 
   constructor(private readonly file?: string) {
     super();
+    // Pick up where the last run left off, so totals and history survive a restart.
+    if (file) {
+      try {
+        for (const line of readFileSync(file, "utf8").split("\n")) {
+          if (!line.trim()) continue;
+          const e = JSON.parse(line) as LedgerEntry;
+          this.entries.push(e);
+          this.seq = Math.max(this.seq, e.seq);
+        }
+        if (this.entries.length > 2000) this.entries.splice(0, this.entries.length - 2000);
+      } catch {
+        // No ledger yet.
+      }
+    }
   }
 
   add(type: LedgerType, message: string, extra: { railId?: string; data?: Record<string, unknown>; at?: string } = {}): LedgerEntry {

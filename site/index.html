@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PayGate · Get paid in money that holds</title>
+<meta name="description" content="PayGate pulls a breaking stablecoin from your x402 checkout, using live CoinMarketCap data." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="config.js"></script>
+<style>
+  :root { --bg: #fff; --subtle: #fafafa; --raised: #f4f4f4; --rule: #ebebeb; --rule-2: #d9d9d9; --faint: #a3a3a3; --mute: #737373; --ink-2: #404040; --ink: #0a0a0a; --stop: #d4231c; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  html { font-family: "Geist", system-ui, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font-size: 15px; line-height: 1.55; letter-spacing: -0.008em; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  header.bar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
+  .mark i { width: 22px; height: 22px; border-radius: 6px; background: var(--ink); position: relative; }
+  .mark i::after { content: ""; position: absolute; inset: 7px 6px; border: 1.5px solid #fff; border-radius: 2px; border-top-width: 3px; }
+  .links { display: flex; gap: 22px; font-size: 14px; color: var(--ink-2); }
+  .links a { text-decoration: none; }
+  .links a:hover { color: var(--ink); }
+
+  .hero { padding: 88px 0 56px; text-align: center; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 99px; padding: 5px 12px 5px 8px; background: var(--subtle); }
+  .pill b { font-weight: 500; background: var(--ink); color: #fff; border-radius: 99px; padding: 1px 8px; font-size: 12px; }
+  h1 { margin: 22px auto 0; font-weight: 500; font-size: clamp(40px, 6.4vw, 76px); line-height: 1.0; letter-spacing: -0.05em; max-width: 13ch; text-wrap: balance; }
+  .sub { margin: 22px auto 0; max-width: 46ch; color: var(--mute); font-size: 18px; letter-spacing: -0.015em; }
+  .ctas { display: flex; gap: 10px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 500; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--rule-2); text-decoration: none; background: var(--bg); color: var(--ink); transition: background .15s; }
+  .btn:hover { background: var(--raised); }
+  .btn.solid { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.solid:hover { background: #262626; }
+
+  /* The product, live */
+  .stage { margin: 0 auto 96px; border: 1px solid var(--rule); border-radius: 18px; background: var(--subtle); padding: 10px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.18); }
+  .app { background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .app-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--mute); }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); margin-right: 8px; vertical-align: 1px; animation: pulse 2.4s infinite; }
+  .dot.off { background: var(--faint); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,10,10,.35); } 70% { box-shadow: 0 0 0 7px rgba(10,10,10,0); } 100% { box-shadow: 0 0 0 0 rgba(10,10,10,0); } }
+  .app-body { display: grid; grid-template-columns: 1.3fr 1fr; }
+  .app-main { padding: 30px; border-right: 1px solid var(--rule); }
+  .headline { font-size: clamp(24px, 2.6vw, 32px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; margin: 0 0 26px; }
+  .headline span { color: var(--faint); }
+  .coins { display: grid; gap: 10px; }
+  .coin { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; }
+  .coin i { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-style: normal; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+  .coin .nm { font-weight: 600; letter-spacing: -0.02em; }
+  .coin .nm small { display: block; font-weight: 400; color: var(--mute); font-size: 12px; }
+  .coin .px { font-size: 22px; letter-spacing: -0.04em; font-feature-settings: "tnum" 1; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 9px 3px 8px; border-radius: 99px; border: 1px solid var(--rule-2); white-space: nowrap; }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.watch::before { background: transparent; border: 1.5px solid var(--ink); width: 4px; height: 4px; }
+  .chip.paused { color: var(--stop); border-color: #f2c4c1; background: #fff7f6; }
+  .coin.off { border-color: #f2c4c1; }
+  .coin.off i { background: var(--stop); }
+  .coin.off .nm { color: var(--stop); text-decoration: line-through; }
+  .app-side { padding: 30px; display: grid; gap: 22px; align-content: start; background: var(--subtle); }
+  .kv span { display: block; font-size: 12px; color: var(--mute); margin-bottom: 2px; }
+  .kv strong { font-size: 30px; font-weight: 400; letter-spacing: -0.045em; font-feature-settings: "tnum" 1; }
+  .kv strong small { font-size: 14px; color: var(--mute); letter-spacing: -0.02em; margin-left: 6px; }
+  .note { font-size: 12px; color: var(--faint); }
+
+  /* Three steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 96px; }
+  .step { padding: 34px 28px 38px 0; }
+  .step + .step { padding-left: 28px; border-left: 1px solid var(--rule); }
+  .step .n { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .step h3 { margin: 18px 0 8px; font-size: 22px; font-weight: 500; letter-spacing: -0.035em; }
+  .step p { margin: 0; color: var(--mute); max-width: 30ch; }
+
+  .cmc { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-bottom: 110px; }
+  .cmc h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.04; }
+  .cmc p { color: var(--mute); max-width: 42ch; margin: 18px 0 0; }
+  .endpoints { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .endpoints li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 16px; border-bottom: 1px solid var(--rule); font-size: 14px; }
+  .endpoints li:last-child { border-bottom: 0; }
+  .endpoints code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+  .endpoints span { color: var(--mute); }
+
+  footer { border-top: 1px solid var(--rule); padding: 28px 0 48px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--mute); }
+
+  @media (max-width: 860px) {
+    .hero { padding: 56px 0 40px; }
+    .app-body, .cmc { grid-template-columns: 1fr; }
+    .app-main { border-right: 0; border-bottom: 1px solid var(--rule); padding: 22px; }
+    .app-side { padding: 22px; grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .step, .step + .step { padding: 26px 0; border-left: 0; }
+    .step + .step { border-top: 1px solid var(--rule); }
+    .coin { grid-template-columns: auto 1fr auto; }
+    .coin .px { display: none; }
+    .links a:not(.keep) { display: none; }
+    .cmc { gap: 28px; }
+    .app-top > span:last-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="#"><i aria-hidden="true"></i>PayGate</a>
+    <nav class="links">
+      <a href="#how">How it works</a>
+      <a href="#cmc">CoinMarketCap</a>
+      <a class="keep" id="repo-link" href="#">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="pill"><b>x402</b>Built with CoinMarketCap</span>
+    <h1>Get paid in money that holds.</h1>
+    <p class="sub">When a stablecoin starts to break, PayGate pulls it from your checkout. Agents keep paying, in a coin that's holding.</p>
+    <div class="ctas">
+      <a class="btn solid" id="live-link" href="#">Open live demo</a>
+      <a class="btn" id="judge-link" href="#">Judges: 30-second path</a>
+    </div>
+  </section>
+
+  <div class="stage" aria-label="PayGate, live">
+    <div class="app">
+      <div class="app-top"><span><span class="dot" id="dot"></span><span id="src">Connecting…</span></span><span>Priya's Pinpoint Weather · $0.01 a forecast</span></div>
+      <div class="app-body">
+        <div class="app-main">
+          <p class="headline" id="headline">Checking every coin.</p>
+          <div class="coins" id="coins"></div>
+        </div>
+        <div class="app-side">
+          <div class="kv"><span>CMC Fear &amp; Greed</span><strong id="fg">–</strong></div>
+          <div class="kv"><span>Pull a dollar coin at</span><strong id="limit">–</strong></div>
+          <div class="kv"><span>Payments, with signed receipts</span><strong id="paid">–</strong></div>
+          <p class="note" id="asof"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps" id="how">
+    <div class="step"><span class="n">01</span><h3>Check</h3><p>Every coin you accept, scored by CoinMarketCap: peg, volume, on-chain price, liquidity.</p></div>
+    <div class="step"><span class="n">02</span><h3>Pull</h3><p>One bad reading and the coin leaves the offer agents see. Payments already signed in it are refused.</p></div>
+    <div class="step"><span class="n">03</span><h3>Restore</h3><p>You get an alert. The coin comes back only when you tap Restore.</p></div>
+  </div>
+
+  <section class="cmc" id="cmc">
+    <div>
+      <h2>Only works on CoinMarketCap.</h2>
+      <p>Who a contract really is, how it trades on-chain, how the whole market feels. One source, eight endpoints, every call logged as evidence.</p>
+    </div>
+    <ul class="endpoints">
+      <li><code>/v3/cryptocurrency/quotes/latest</code><span>Price, peg, volume</span></li>
+      <li><code>/v2/cryptocurrency/info</code><span>Contract identity</span></li>
+      <li><code>/v1/dex/token</code><span>On-chain price, liquidity</span></li>
+      <li><code>/v1/global-metrics/quotes/latest</code><span>Market stress</span></li>
+      <li><code>/v3/fear-and-greed/latest</code><span>Fear &amp; Greed</span></li>
+      <li><code>/x402/…/quotes/latest</code><span>CMC's own checkout</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>PayGate · Build with CMC API Hackathon · AI Agents and Automation</span>
+    <span>Testnet demo on Base Sepolia. MIT licence.</span>
+  </footer>
+</div>
+
+<script>
+const BASE = (new URLSearchParams(location.search).get("api") || window.PAYGATE_URL || "").replace(/\/$/, "");
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+$("#live-link").href = BASE + "/";
+$("#judge-link").href = BASE + "/judge";
+$("#repo-link").href = window.PAYGATE_REPO || "#";
+const WORD = { active: "Accepting", watch: "Watching", paused: "Pulled", "awaiting-restore": "Ready to restore" };
+
+function render(d, live) {
+  const on = d.rails.filter((r) => r.accepting).map((r) => r.symbol);
+  const off = d.rails.filter((r) => !r.accepting).map((r) => r.symbol);
+  const and = (a) => a.join(" and ");
+  $("#headline").innerHTML = !on.length ? `Every coin paused. <span>No sale beats a broken coin.</span>`
+    : off.length ? `${and(off)} pulled. <span>Agents pay in ${and(on)}.</span>`
+    : d.market.tightened ? `Taking ${and(on)}. <span>Market stressed, limits tightened.</span>`
+    : `Taking ${and(on)}. <span>Every coin is holding.</span>`;
+  $("#coins").innerHTML = d.rails.map((r) => `<div class="coin${r.accepting ? "" : " off"}"><i>${esc(r.symbol[0])}</i><span class="nm">${esc(r.symbol)}<small>${esc(r.networkName)}</small></span><span class="px">${r.price == null ? "–" : "$" + Number(r.price).toFixed(4)}</span><span class="chip ${esc(r.status)}">${WORD[r.status] ?? esc(r.status)}</span></div>`).join("");
+  const fg = d.market.fearGreed;
+  $("#fg").innerHTML = fg ? `${fg.value}<small>${esc(fg.label)}</small>` : "–";
+  $("#limit").innerHTML = `±${(d.policy.pegPauseBps / 100).toFixed(2)}%<small>${d.market.tightened ? "tightened" : "normal"}</small>`;
+  $("#paid").textContent = d.totals.settled;
+  $("#dot").classList.toggle("off", !live);
+  $("#src").textContent = live ? "Live from the PayGate server" : "Live server waking up. Showing a recorded snapshot";
+  $("#asof").textContent = live ? "" : `Snapshot taken ${new Date(d.takenAt).toUTCString().slice(5, 22)} UTC from real CMC data.`;
+}
+
+function fromState(s) {
+  return {
+    rails: s.rails.map((r) => ({ symbol: r.symbol, networkName: r.networkName, status: r.status, accepting: r.accepting, price: r.sample?.price ?? null })),
+    market: { fearGreed: s.market.latest?.fearGreed ?? null, tightened: s.market.tightened },
+    policy: s.policy,
+    totals: s.totals,
+  };
+}
+
+async function load() {
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 8000);
+    const s = await fetch(BASE + "/state", { signal: ctrl.signal }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    render(fromState(s), true);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+fetch("snapshot.json").then((r) => r.json()).then((snap) => render(snap, false)).catch(() => {});
+load().then((ok) => {
+  // A sleeping Render service takes about a minute to wake: keep trying, then stay live.
+  const t = setInterval(async () => { if (await load()) { clearInterval(t); setInterval(load, 30000); } }, ok ? 30000 : 10000);
+});
+</script>
+</body>
+</html>

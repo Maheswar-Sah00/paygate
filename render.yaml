@@ -1,0 +1,37 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, pick this repo, then fill in the secrets it asks for.
+# Free plan: the service sleeps after 15 minutes without visits and wakes on the next request (about a minute).
+# While asleep it makes no CoinMarketCap calls, which also saves API credits.
+services:
+  - type: web
+    name: paygate
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev
+    startCommand: npx tsx src/server.ts
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CMC_MODE
+        value: live
+      - key: PAYGATE_POLL_SECONDS
+        value: "180"
+      - key: MERCHANT_PAY_TO
+        value: "0xDaB1F9F56e1dce7a47A99254FbDAE320272e17B2"
+      # Signs restore links and receipts; generated once so links survive restarts.
+      - key: PAYGATE_SECRET
+        generateValue: true
+      # Secrets: Render asks for these when the Blueprint is created. Never commit them.
+      - key: CMC_API_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ALERT_EMAIL_TO
+        sync: false
+      # Allow the GitHub Pages showcase to read live status. Comma-separated origins.
+      - key: PAYGATE_CORS_ORIGINS
+        sync: false
