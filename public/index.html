@@ -144,7 +144,7 @@
 
   /* Feed */
   .feed { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
-  .feed li { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .feed li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
   .feed li:last-child { border-bottom: 0; }
   .feed time { font-family: var(--mono); font-size: 12px; color: var(--faint); padding-top: 1px; }
   .feed li[data-type="rail_paused"] div, .feed li[data-type="payment_refused"] div { color: var(--stop); }
@@ -413,10 +413,12 @@ function short(m) {
 }
 function renderFeed() {
   const items = state.ledger.filter((e) => e.type !== "cmc_call").slice(-60).reverse();
+  // Replayed history keeps its real date, so a drill's events read as "28 Nov 11:30", not as today.
+  const feedTime = (at) => { const d = new Date(at); return Date.now() - d.getTime() > 864e5 ? d.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); };
   $("#feedlist").innerHTML = items.length
     ? items.map((e) => {
         const tx = e.data?.tx ? ` <a href="https://sepolia.basescan.org/tx/${esc(e.data.tx)}" target="_blank" rel="noopener">tx</a>` : "";
-        return `<li data-type="${e.type}" class="${e.seq > seenSeq && seenSeq ? "new" : ""}"><time datetime="${e.at}">${new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}</time><div>${esc(short(e.message))}${tx}</div></li>`;
+        return `<li data-type="${e.type}" class="${e.seq > seenSeq && seenSeq ? "new" : ""}"><time datetime="${e.at}">${feedTime(e.at)}</time><div>${esc(short(e.message))}${tx}</div></li>`;
       }).join("")
     : `<li><time></time><div class="empty">Quiet so far.</div></li>`;
   seenSeq = Math.max(seenSeq, ...state.ledger.map((e) => e.seq), 0);

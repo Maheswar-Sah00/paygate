@@ -2,6 +2,7 @@ import "dotenv/config";
 import { privateKeyToAccount } from "viem/accounts";
 import { wrapFetchWithPayment, x402Client, decodePaymentResponseHeader } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm";
+import { DEMO_RAILS } from "../src/rails.js";
 
 /**
  * A stock x402 buyer: the agent knows nothing about PayGate. It asks for a forecast every few seconds
@@ -30,6 +31,13 @@ for (let i = 0; i < count; i++) {
   const city = cities[i % cities.length];
   const url = `${base}/api/forecast?city=${encodeURIComponent(city)}`;
   try {
+    // Look at the offer first, the way any x402 client does on a 402: which coins does the seller take?
+    const offer = await fetch(url);
+    const header = offer.headers.get("PAYMENT-REQUIRED");
+    const accepts: Array<{ asset: string; amount: string }> = header ? JSON.parse(Buffer.from(header, "base64").toString("utf8")).accepts ?? [] : [];
+    const sym = (asset: string) => DEMO_RAILS.find((r) => r.asset.toLowerCase() === asset.toLowerCase())?.symbol ?? asset.slice(0, 8);
+    const listed = accepts.map((a) => `${sym(a.asset)} ${(Number(a.amount) / 1e6).toFixed(4)}`);
+    console.log(`  ${city}: 402 offer: ${listed.length ? listed.join(", ") : `none (HTTP ${offer.status})`}`);
     let res = await pay(url);
     if (res.status === 402) {
       console.log(`  ${city}: payment refused, asking for a fresh offer`);
@@ -37,7 +45,8 @@ for (let i = 0; i < count; i++) {
     }
     const receipt = res.headers.get("PAYMENT-RESPONSE");
     const tx = receipt ? decodePaymentResponseHeader(receipt).transaction : "";
-    console.log(`  ${city}: HTTP ${res.status}${tx ? `  tx ${tx}` : ""}`);
+    const paidIn = accepts.length ? sym(accepts[0].asset) : "";
+    console.log(`  ${city}: HTTP ${res.status}${tx ? `  paid in ${paidIn}  tx ${tx}` : ""}`);
   } catch (err) {
     console.log(`  ${city}: ${(err as Error).message}`);
   }
